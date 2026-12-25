@@ -34,6 +34,7 @@ const I18N = {
     'dash.recentAlerts':'Recent Alerts', 'dash.viewAll':'View All', 'dash.quickOverview':'Quick Overview',
     'dash.avgDo':'Average DO (Today)', 'dash.avgPh':'Average pH (Today)', 'dash.avgTemp':'Water Temp (Avg)',
     'dash.healthGood':'All parameters are in safe range.', 'dash.healthAttention':'Attention needed on {tank} — check flagged parameters below.',
+    'dash.healthNoData':'No live readings for {tank} yet.',
     'dash.feedTitle':'Feeding Suggestion', 'dash.feedText':'Feed 1.2 kg of feed at 11:00 AM today.',
     'dash.warnTitle':'Early-Warning Suggestion', 'dash.warnText':'Ammonia is rising. Check your filtration system.',
     'ai.subtitle':'', 'ai.tabAll':'All Suggestions', 'ai.tabFeeding':'Feeding', 'ai.tabWarnings':'Early Warnings',
@@ -78,6 +79,7 @@ const I18N = {
     'dash.recentAlerts':'أحدث التنبيهات', 'dash.viewAll':'عرض الكل', 'dash.quickOverview':'نظرة سريعة',
     'dash.avgDo':'متوسط الأكسجين الذائب (اليوم)', 'dash.avgPh':'متوسط الأس الهيدروجيني (اليوم)', 'dash.avgTemp':'متوسط درجة حرارة الماء',
     'dash.healthGood':'جميع المعايير ضمن النطاق الآمن.', 'dash.healthAttention':'يلزم الانتباه في {tank} — تحقق من المعايير المُعلَّمة أدناه.',
+    'dash.healthNoData':'لا توجد قراءات مباشرة لـ {tank} بعد.',
     'dash.feedTitle':'اقتراح تغذية', 'dash.feedText':'أطعم 1.2 كجم من العلف الساعة 11:00 صباحًا اليوم.',
     'dash.warnTitle':'اقتراح إنذار مبكر', 'dash.warnText':'الأمونيا في ارتفاع. تحقق من نظام الترشيح لديك.',
     'ai.subtitle':'رؤى قابلة للتنفيذ للخزان 1.', 'ai.tabAll':'كل الاقتراحات', 'ai.tabFeeding':'التغذية', 'ai.tabWarnings':'الإنذارات المبكرة',
@@ -127,12 +129,7 @@ function applyLanguage(lang){
   });
 
   setSyncConnected(syncConnected);
-  const head = document.querySelector('#page-dashboard .page-head p');
-  if(head){
-    const names = lang === 'ar' ? TANK_NAME_BY_ID_AR : TANK_NAME_BY_ID;
-    const lead = lang === 'ar' ? 'نظرة مباشرة على' : 'Live overview of';
-    head.textContent = `${lead} ${names[selectedTankId] || 'Tank '+selectedTankId}.`;
-  }
+  updateTankHeading();
   updateHealthCard(selectedTankId);
   renderParams();
   renderDashboardPanels();
@@ -212,9 +209,9 @@ function renderParams(){
         <div class="param-icon" style="background:${p.color}22; color:${p.color};">${icon(p.icon)}</div>
         <div class="param-name">${T(p,'name')}</div>
       </div>
-      <div class="param-value">${p.value}<span class="unit">${p.unit}</span></div>
+      <div class="param-value">${p.value}<span class="unit">${p.value === '--' ? '' : p.unit}</span></div>
       <div class="gauge-track" style="background:linear-gradient(90deg, var(--green-500) 0 60%, var(--amber-500) 60% 82%, var(--red-500) 82% 100%);">
-        <div class="gauge-marker" style="left:${p.pos}%;"></div>
+        ${p.value === '--' ? '' : `<div class="gauge-marker" style="left:${p.pos}%;"></div>`}
       </div>
       <div class="gauge-range"><span>${p.range.split(' - ')[0] || p.range}</span><span>${p.range}</span></div>
     </div>`;
@@ -384,6 +381,28 @@ const AquaLink = (() => {
 let selectedTankId = 1;
 let syncConnected = false;
 const paramByKey = {}; params.forEach(p => { if(p.key) paramByKey[p.key] = p; });
+
+/* Latest known readings per tank. `params` only holds what is on screen, so
+   switching tanks reloads it from here. Seeded from the demo data above. */
+const readingsByTank = {};
+tanks.forEach(t => {
+  const seed = {}, temp = parseFloat(t.temp), dox = parseFloat(t.do);
+  if(!isNaN(temp)) seed.temp = temp;
+  if(!isNaN(dox)) seed.do = dox;
+  readingsByTank[t.id] = seed;
+});
+Object.keys(paramByKey).forEach(key => { readingsByTank[selectedTankId][key] = parseFloat(paramByKey[key].value); });
+
+function showTankReadings(tankId){
+  const readings = readingsByTank[tankId] || {};
+  Object.keys(paramByKey).forEach(key => {
+    const p = paramByKey[key], v = readings[key];
+    if(v === undefined){ p.value = '--'; return; }
+    p.value = formatVal(v, p);
+    p.pos = Math.max(0, Math.min(100, ((v - p.min) / (p.max - p.min)) * 100));
+  });
+}
+
 let alertUid = 1000;
 const alertState = {}; // `${tankId}:${key}` -> 'ok' | 'warn' | 'crit'
 const paramNames = { do:'Dissolved Oxygen', ph:'pH', temp:'Temperature', ammonia:'Ammonia', turb:'Turbidity' };
@@ -411,13 +430,16 @@ function updateHealthCard(tankId){
   const subEl = document.querySelector('.health-sub');
   const iconWrap = document.querySelector('.health-icon');
   if(!valueEl) return;
-  const colorMap = { Good:['var(--green-600)','var(--green-100)'], Warning:['var(--amber-600)','var(--amber-100)'], Critical:['var(--red-600)','var(--red-100)'] };
+  const metaVal = document.querySelector('.meta-value');
+  if(metaVal) metaVal.textContent = T(t,'updated');
+  const colorMap = { '--':['var(--ink-500)','var(--ink-100)'], Good:['var(--green-600)','var(--green-100)'], Warning:['var(--amber-600)','var(--amber-100)'], Critical:['var(--red-600)','var(--red-100)'] };
   const [fg,bg] = colorMap[t.health] || colorMap.Good;
   valueEl.textContent = healthLabel(t.health);
   valueEl.style.color = fg;
   if(iconWrap){ iconWrap.style.background = bg; const svg = iconWrap.querySelector('svg'); if(svg) svg.style.color = fg; }
   if(subEl){
     if(t.health === 'Good') subEl.textContent = txt('dash.healthGood');
+    else if(t.health === '--') subEl.textContent = txt('dash.healthNoData').replace('{tank}', T(t,'name'));
     else subEl.textContent = txt('dash.healthAttention').replace('{tank}', T(t,'name').split(' - ')[0]);
   }
 }
@@ -440,9 +462,11 @@ function pushAlert(sev, title, sub, tankId){
   if(alerts.length > 40) alerts.length = 40;
   logEvent(`New ${sev} alert — ${title}: ${sub}`, tankId);
 }
-function resolveAlert(title, tankId){
-  const a = alerts.find(x => x.title === title && x.active);
-  if(a){ a.active = false; logEvent(`Resolved — ${title} back to normal`, tankId); }
+/* Marks every active alert with this title resolved; returns whether there was one. */
+function resolveAlert(title){
+  const open = alerts.filter(x => x.title === title && x.active);
+  open.forEach(a => { a.active = false; });
+  return open.length > 0;
 }
 
 function applyReading(tankId, readingParams){
@@ -460,45 +484,47 @@ function applyReading(tankId, readingParams){
     const stateKey = tankId + ':' + key;
     const prevSev = alertState[stateKey] || 'ok';
     const label = paramNames[key] || key;
-    const direction = v < p.safeMin ? 'Low' : 'High';
-    const alertTitle = `${direction} ${label}${tankId!==1 ? ' — '+tankName.split(' - ')[0] : ''}`;
+    const titleFor = dir => `${dir} ${label}${tankId!==1 ? ' — '+tankName.split(' - ')[0] : ''}`;
+    const isLow = v < p.safeMin;
+    const alertTitle = titleFor(isLow ? 'Low' : 'High');
+    // a reading can jump straight from too low to too high (or back)
+    const flipped = sev !== 'ok' && prevSev !== 'ok' && resolveAlert(titleFor(isLow ? 'High' : 'Low'));
 
-    if(sev !== 'ok' && prevSev === 'ok'){
+    if(sev !== 'ok' && (prevSev === 'ok' || flipped)){
       pushAlert(sev === 'crit' ? 'critical' : 'warning', alertTitle, `${label} reading is ${formatVal(v,p)}${p.unit}`, tankId);
     } else if(sev === 'ok' && prevSev !== 'ok'){
-      resolveAlert(alertTitle, tankId);
+      // a safe value no longer says which side it was on, so clear both
+      ['Low','High'].map(titleFor).forEach(title => {
+        if(resolveAlert(title)) logEvent(`Resolved — ${title} back to normal`, tankId);
+      });
     } else if(sev !== 'ok' && sev !== prevSev){
       // e.g. warn -> crit or crit -> warn: still worth telling the AI about
       logEvent(`${label} severity changed ${prevSev} → ${sev} (${formatVal(v,p)}${p.unit})`, tankId);
     }
     alertState[stateKey] = sev;
-
-    // only mutate the visible params/gauges when this reading is for the tank currently on screen
-    if(tankId === selectedTankId){
-      p.value = formatVal(v, p);
-      p.pos = Math.max(0, Math.min(100, ((v - p.min) / (p.max - p.min)) * 100));
-    }
+    (readingsByTank[tankId] = readingsByTank[tankId] || {})[key] = v;
   });
 
   // keep the Tanks overview + tank cards in sync regardless of which tank is on screen
   const t = tanks.find(x => x.id === tankId);
   if(t){
-    t.online = true; t.offline = false; t.updated = 'Just now';
+    t.online = true; t.offline = false; t.updated = 'Just now'; t.updatedAr = 'الآن';
     if(readingParams.temp !== undefined) t.temp = readingParams.temp.toFixed(1) + ' °C';
     if(readingParams.do !== undefined) t.do = readingParams.do.toFixed(1) + ' mg/L';
     t.health = worstThisTank === 'crit' ? 'Critical' : worstThisTank === 'warn' ? 'Warning' : 'Good';
     t.warn = worstThisTank !== 'ok';
   }
 
+  // only touch the visible params/gauges when this reading is for the tank currently on screen
   if(tankId === selectedTankId){
+    showTankReadings(tankId);
     renderParams();
     renderDashboardPanels();
-    renderAlertsPage(document.querySelector('#alertSeg button.active')?.dataset.filter || 'all');
     updateHealthCard(tankId);
     Object.keys(readingParams).forEach(key => flashParamCard(key));
-    const metaVal = document.querySelectorAll('.meta-value')[0];
-    if(metaVal) metaVal.textContent = 'Just now';
   }
+  // the alerts list covers every tank
+  renderAlertsPage(document.querySelector('#alertSeg button.active')?.dataset.filter || 'all');
   renderTanks();
 }
 function formatVal(v, p){
@@ -509,13 +535,20 @@ function formatVal(v, p){
 const TANK_NAME_BY_ID = { 1:'Tank 1', 2:'Tank 2', 3:'Tank 3', 4:'Tank 4' };
 const TANK_NAME_BY_ID_AR = { 1:'الخزان 1', 2:'الخزان 2', 3:'الخزان 3', 4:'الخزان 4' };
 
+function updateTankHeading(){
+  const head = document.querySelector('#page-dashboard .page-head p');
+  if(!head) return;
+  const ar = currentLang === 'ar';
+  const name = (ar ? TANK_NAME_BY_ID_AR : TANK_NAME_BY_ID)[selectedTankId] || 'Tank '+selectedTankId;
+  // Tank 4 has no linked simulation device in this prototype
+  const note = selectedTankId > 3 ? (ar ? ' (لا يوجد جهاز مباشر مرتبط)' : ' (no live device linked)') : '';
+  head.textContent = `${ar ? 'نظرة مباشرة على' : 'Live overview of'} ${name}${note}.`;
+}
+
 function switchSelectedTank(tankId, opts={}){
   selectedTankId = tankId;
-  const head = document.querySelector('#page-dashboard .page-head p');
-  const names = currentLang === 'ar' ? TANK_NAME_BY_ID_AR : TANK_NAME_BY_ID;
-  const lead = currentLang === 'ar' ? 'نظرة مباشرة على' : 'Live overview of';
-  if(head) head.textContent = `${lead} ${names[tankId] || 'Tank '+tankId}.`;
-  const h1 = document.querySelector('#page-dashboard .page-head h1');
+  updateTankHeading();
+  showTankReadings(tankId);
   updateHealthCard(tankId);
   renderParams();
   renderDashboardPanels();
@@ -524,16 +557,7 @@ function switchSelectedTank(tankId, opts={}){
 }
 
 document.getElementById('tankPicker').addEventListener('change', (e)=>{
-  const idx = e.target.selectedIndex + 1;
-  if(idx > 3){
-    // Tank 4 has no linked simulation device in this prototype
-    const head = document.querySelector('#page-dashboard .page-head p');
-    if(head) head.textContent = currentLang === 'ar'
-      ? 'نظرة مباشرة على الخزان 4 (لا يوجد جهاز مباشر مرتبط).'
-      : 'Live overview of Tank 4 (no live device linked).';
-    return;
-  }
-  switchSelectedTank(idx);
+  switchSelectedTank(e.target.selectedIndex + 1);
 });
 
 AquaLink.onMessage((msg)=>{
@@ -593,7 +617,7 @@ aiQuestionEl.addEventListener('keydown', (e)=>{
 
 function buildTankContext(){
   const t = tanks.find(x => x.id === selectedTankId) || tanks[0];
-  const readings = params.map(p => `- ${p.name}: ${p.value}${p.unit} (safe range ${p.range})`).join('\n');
+  const readings = params.map(p => `- ${p.name}: ${p.value === '--' ? 'no reading' : p.value + p.unit} (safe range ${p.range})`).join('\n');
   const activeAlerts = alerts.filter(a => a.active).map(a => `- ${a.title}: ${a.sub}`).join('\n') || 'None';
   const recent = recentEvents.slice(0, 12)
     .map(e => `- ${e.text}${e.tank ? ' ['+e.tank+']' : ''}`)

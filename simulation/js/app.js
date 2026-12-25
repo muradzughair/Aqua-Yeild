@@ -478,12 +478,22 @@ function applyProbeTipFeedback(){
   });
 }
 
-let lastTransmit = 0;
+// light throttle (still feels instant) that always delivers the final value
+const TRANSMIT_INTERVAL_MS = 40;
+let lastTransmit = -Infinity, transmitTimer = null;
+const pendingTanks = new Set();
+function flushReadings(){
+  transmitTimer = null;
+  lastTransmit = performance.now();
+  pendingTanks.forEach(t => AquaLink.send({ type:'sensorUpdate', tank: t.id, params: t.params }));
+  pendingTanks.clear();
+}
 function transmitReading(){
-  const now = performance.now();
-  if(now - lastTransmit < 40) return; // light throttle, still feels instant
-  lastTransmit = now;
-  AquaLink.send({ type:'sensorUpdate', tank: TANKS[activeTank].id, params: TANKS[activeTank].params });
+  pendingTanks.add(TANKS[activeTank]);
+  if(transmitTimer !== null) return;
+  const wait = TRANSMIT_INTERVAL_MS - (performance.now() - lastTransmit);
+  if(wait <= 0) flushReadings();
+  else transmitTimer = setTimeout(flushReadings, wait);
 }
 
 function selectTank(i, opts={}){
