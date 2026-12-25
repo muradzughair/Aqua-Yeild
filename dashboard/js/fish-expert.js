@@ -211,9 +211,12 @@ ${kind === 'question' ? QUESTION_STYLE : REPORT_STYLE}
   const PRIORITY = ['do','ammonia','waterlevel','temp','ph','salinity','turb'];
 
   /* problems: [{ key, dir:'low'|'high', sev, value }] */
-  function builtInReport(tankId, problems){
-    const sorted = problems.slice().sort((a,b) =>
+  function byUrgency(problems){
+    return problems.slice().sort((a,b) =>
       (a.sev === b.sev ? 0 : a.sev === 'crit' ? -1 : 1) || PRIORITY.indexOf(a.key) - PRIORITY.indexOf(b.key));
+  }
+  function builtInReport(tankId, problems){
+    const sorted = byUrgency(problems);
     const critical = sorted.some(p => p.sev === 'crit');
     const actions = [];
     sorted.forEach(p => (STEPS[`${p.key}:${p.dir}`] || []).forEach(step => {
@@ -253,5 +256,5 @@ ${kind === 'question' ? QUESTION_STYLE : REPORT_STYLE}
     };
   }
 
-  return { NAMES, systemPrompt, REPORTS_SCHEMA, ANSWER_SCHEMA, builtInReport, builtInAdvice };
+  return { NAMES, systemPrompt, REPORTS_SCHEMA, ANSWER_SCHEMA, byUrgency, builtInReport, builtInAdvice };
 })();

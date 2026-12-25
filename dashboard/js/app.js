@@ -28,14 +28,18 @@ const I18N = {
     'nav.device':'Device Status', 'nav.tanks':'Tanks', 'nav.reports':'Reports', 'nav.settings':'Settings', 'nav.help':'Help &amp; Support',
     'sidebar.helpText':"Need help? We're here for you.", 'sidebar.contactSupport':'Contact Support',
     'topbar.tank1':'Tank 1', 'topbar.tank2':'Tank 2', 'topbar.tank3':'Tank 3',
-    'topbar.online':'Online', 'topbar.offline':'Offline', 'dash.oldData':'No data from the sensor box since {time}. The numbers below are old. Check the tank yourself.', 'topbar.syncWaiting':'Waiting for device sim…', 'topbar.syncLinked':'Live-synced with device sim', 'topbar.userName':'Aqua Farmer',
-    'dash.title':'Dashboard', 'dash.subtitle':'Live overview of Tank 1.', 'dash.overallHealth':'Overall Tank Health',
-    'dash.lastUpdated':'Last Updated', 'dash.deviceStatus':'Device Status', 'dash.liveParams':'Live Water Parameters',
-    'dash.recentAlerts':'Recent Alerts', 'dash.viewAll':'View All', 'dash.quickOverview':'Quick Overview',
+    'topbar.chooseTank':'Choose tank', 'topbar.online':'Online', 'topbar.offline':'Offline', 'dash.oldData':'No data from the sensor box since {time}. The numbers below are old. Check the tank yourself.', 'topbar.userName':'Aqua Farmer',
+    'tab.home':'Home', 'tab.ai':'AI', 'tab.alerts':'Alerts', 'tab.history':'History', 'tab.more':'More', 'tab.close':'Close',
+    'dash.title':'Dashboard', 'dash.subtitle':'All your tanks, problems first.',
+    'dash.readings':'{tank} readings', 'dash.lastReading':'Last reading {time}', 'dash.safe':'Safe range', 'dash.whatToDo':'What to do', 'dash.allAdvice':'All advice',
+    'dash.allSafe':'All readings are safe.', 'dash.moreProblems':'Other problems: {n}',
+    'dash.noDataYet':'No data from this tank yet.', 'dash.noDataSince':'No data since {time}.', 'dash.lastWasCritical':'Its last reading was critical.',
+    'dash.offlineStep':'Check the tank yourself, then the sensor box and its power.',
+    'level.ok':'Safe', 'level.low':'Low', 'level.high':'High', 'level.veryLow':'Very low', 'level.veryHigh':'Very high', 'level.old':'Old',
+    'trend.up':'Rising', 'trend.down':'Falling',
+    'dash.recentAlerts':'Recent Alerts', 'dash.quickOverview':'Quick Overview',
     'dash.avgDo':'Average DO (Today)', 'dash.avgPh':'Average pH (Today)', 'dash.avgTemp':'Water Temp (Avg)',
-    'dash.healthGood':'All parameters are in safe range.', 'dash.healthAttention':'Attention needed on {tank} — check flagged parameters below.',
-    'dash.healthNoData':'No live readings for {tank}.',
-    'dash.safe':'Safe', 'dash.toxicPart':'Toxic part', 'dash.toxicUnknown':'needs pH, temperature and salinity',
+    'dash.toxicPart':'Toxic part', 'dash.toxicUnknown':'needs pH, temperature and salinity',
     'ai.subtitle':'Barramundi expert for your tanks. It suggests; you decide.', 'ai.ask':'Ask the fish expert', 'ai.askBtn':'Ask',
     'ai.placeholder':'Ask about your tanks, fish or water…', 'ai.summaryBtn':'Daily summary', 'ai.logTitle':'Answers and alerts',
     'ai.adviceTitle':'Advice for each tank', 'ai.adviceTimes':'Updated {time}. Next advice at {next}.', 'ai.status':'Tank status', 'ai.tankSafe':'No problems right now',
@@ -50,12 +54,15 @@ const I18N = {
     'ai.err.quota':'Google says the free limit is reached. Try again later.', 'ai.err.config':'Google rejected the request. Check the key and model name in dashboard/js/config.js.',
     'ai.err.busy':'The AI service is busy. Try again in a few minutes.', 'ai.err.slow':'The AI took too long to answer. Try again in a few minutes.', 'ai.err.offline':'Could not reach the AI. Check the internet connection.',
     'ai.err.badanswer':'The AI gave an unclear answer.', 'ai.err.minute':'Too many questions at once. Wait a minute and try again.',
-    'alerts.subtitle':'Manage notifications and system anomalies.', 'alerts.all':'All Alerts', 'alerts.active':'Active', 'alerts.resolved':'Resolved', 'alerts.filter':'Filter',
-    'alerts.critical':'Critical', 'alerts.warning':'Warning', 'alerts.info':'Info', 'alerts.none':'No alerts.',
-    'hist.subtitle':'Analyze water quality parameters over time.', 'hist.last30':'Last 30 Days', 'hist.last7':'Last 7 Days', 'hist.last90':'Last 90 Days',
-    'hist.exportData':'Export Data', 'hist.parameters':'Parameters', 'hist.ammonia':'Total Ammonia', 'hist.do':'Dissolved Oxygen', 'hist.temp':'Temperature', 'hist.ph':'pH Level',
-    'hist.chartType':'Chart Type', 'hist.line':'Line', 'hist.bar':'Bar', 'hist.ammoniaTrends':'Total Ammonia Trends', 'hist.optimalRange':'The safe level depends on pH, temperature and salinity',
-    'hist.average':'Average', 'hist.minimum':'Minimum', 'hist.maximum':'Maximum', 'hist.stdDev':'Std. Dev',
+    'alerts.subtitle':'Every problem the dashboard saw. Press one to see what to do.', 'alerts.all':'All', 'alerts.active':'Active', 'alerts.resolved':'Resolved',
+    'alerts.none':'No problems recorded.', 'alerts.noneActive':'No active problems.', 'alerts.low':'{name} too low', 'alerts.high':'{name} too high',
+    'alerts.soFar':'Started {start}, {length} so far', 'alerts.lasted':'{start} to {end}, lasted {length}',
+    'alerts.noData':'Started {start}, no data since {end}', 'alerts.cut':'Started {start}, data stopped at {end}', 'alerts.unknownEnd':'End unknown',
+    'alerts.worst.low':'Lowest', 'alerts.worst.high':'Highest', 'alerts.nextTime':'What to do if it happens again',
+    'time.short':'less than 1 min', 'time.h':'h', 'time.min':'min',
+    'hist.subtitle':'Readings are saved only while this dashboard is open, in this browser, for the last 24 hours.', 'hist.h1':'1 hour', 'hist.h6':'6 hours', 'hist.h24':'24 hours',
+    'hist.reading':'Reading', 'hist.critical':'Critical limit', 'hist.gap':'A gap in the line means no data.', 'hist.empty':'No saved readings for this tank yet.',
+    'hist.noValue':'No readings.', 'hist.toxicAmmonia':'Toxic ammonia', 'hist.lowest':'Lowest', 'hist.average':'Average', 'hist.highest':'Highest', 'hist.table':'Show the numbers as a table', 'hist.time':'Time',
     'device.subtitle':"Power, connectivity, and hardware info for Tank 1's sensor box.", 'device.powerStatus':'Power Status', 'device.battery':'Battery 82%',
     'device.solarCharging':'☀️ Solar Charging', 'device.good':'Good', 'device.connStatus':'Connectivity Status', 'device.wifiConnected':'WiFi Connected',
     'device.signalStrength':'Signal Strength: <b>Strong</b>', 'device.dataCurrent':'Data is current', 'device.lastReboot':'Last Reboot',
@@ -78,14 +85,18 @@ const I18N = {
     'nav.device':'حالة الجهاز', 'nav.tanks':'الخزانات', 'nav.reports':'التقارير', 'nav.settings':'الإعدادات', 'nav.help':'المساعدة والدعم',
     'sidebar.helpText':'هل تحتاج مساعدة؟ نحن هنا من أجلك.', 'sidebar.contactSupport':'تواصل مع الدعم',
     'topbar.tank1':'الخزان 1', 'topbar.tank2':'الخزان 2', 'topbar.tank3':'الخزان 3',
-    'topbar.online':'متصل', 'topbar.offline':'غير متصل', 'dash.oldData':'لا توجد بيانات من صندوق المستشعرات منذ {time}. الأرقام أدناه قديمة. افحص الخزان بنفسك.', 'topbar.syncWaiting':'بانتظار محاكي الجهاز…', 'topbar.syncLinked':'مزامنة مباشرة مع محاكي الجهاز', 'topbar.userName':'مزارع الأحياء المائية',
-    'dash.title':'لوحة التحكم', 'dash.subtitle':'نظرة مباشرة على الخزان 1.', 'dash.overallHealth':'الحالة العامة للخزان',
-    'dash.lastUpdated':'آخر تحديث', 'dash.deviceStatus':'حالة الجهاز', 'dash.liveParams':'معايير المياه المباشرة',
-    'dash.recentAlerts':'أحدث التنبيهات', 'dash.viewAll':'عرض الكل', 'dash.quickOverview':'نظرة سريعة',
+    'topbar.chooseTank':'اختر الخزان', 'topbar.online':'متصل', 'topbar.offline':'غير متصل', 'dash.oldData':'لا توجد بيانات من صندوق المستشعرات منذ {time}. الأرقام أدناه قديمة. افحص الخزان بنفسك.', 'topbar.userName':'مزارع الأحياء المائية',
+    'tab.home':'الرئيسية', 'tab.ai':'الذكاء', 'tab.alerts':'التنبيهات', 'tab.history':'السجل', 'tab.more':'المزيد', 'tab.close':'إغلاق',
+    'dash.title':'لوحة التحكم', 'dash.subtitle':'جميع خزاناتك، والمشاكل أولًا.',
+    'dash.readings':'قراءات {tank}', 'dash.lastReading':'آخر قراءة {time}', 'dash.safe':'النطاق الآمن', 'dash.whatToDo':'ماذا تفعل', 'dash.allAdvice':'كل النصائح',
+    'dash.allSafe':'جميع القراءات آمنة.', 'dash.moreProblems':'مشاكل أخرى: {n}',
+    'dash.noDataYet':'لا توجد بيانات من هذا الخزان بعد.', 'dash.noDataSince':'لا توجد بيانات منذ {time}.', 'dash.lastWasCritical':'كانت آخر قراءة حرجة.',
+    'dash.offlineStep':'افحص الخزان بنفسك، ثم صندوق المستشعرات والكهرباء.',
+    'level.ok':'آمن', 'level.low':'منخفض', 'level.high':'مرتفع', 'level.veryLow':'منخفض جدًا', 'level.veryHigh':'مرتفع جدًا', 'level.old':'قديمة',
+    'trend.up':'في ارتفاع', 'trend.down':'في انخفاض',
+    'dash.recentAlerts':'أحدث التنبيهات', 'dash.quickOverview':'نظرة سريعة',
     'dash.avgDo':'متوسط الأكسجين الذائب (اليوم)', 'dash.avgPh':'متوسط الأس الهيدروجيني (اليوم)', 'dash.avgTemp':'متوسط درجة حرارة الماء',
-    'dash.healthGood':'جميع المعايير ضمن النطاق الآمن.', 'dash.healthAttention':'يلزم الانتباه في {tank} — تحقق من المعايير المُعلَّمة أدناه.',
-    'dash.healthNoData':'لا توجد قراءات مباشرة لـ {tank}.',
-    'dash.safe':'الآمن', 'dash.toxicPart':'الجزء السام', 'dash.toxicUnknown':'يتطلب الحموضة والحرارة والملوحة',
+    'dash.toxicPart':'الجزء السام', 'dash.toxicUnknown':'يتطلب الحموضة والحرارة والملوحة',
     'ai.subtitle':'خبير أسماك الباراموندي لخزاناتك. هو يقترح وأنت تقرر.', 'ai.ask':'اسأل خبير الأسماك', 'ai.askBtn':'اسأل',
     'ai.placeholder':'اسأل عن خزاناتك أو أسماكك أو الماء…', 'ai.summaryBtn':'الملخص اليومي', 'ai.logTitle':'الإجابات والتنبيهات',
     'ai.adviceTitle':'نصائح لكل خزان', 'ai.adviceTimes':'آخر تحديث {time}. النصيحة التالية {next}.', 'ai.status':'حالة الخزان', 'ai.tankSafe':'لا توجد مشاكل الآن',
@@ -100,12 +111,15 @@ const I18N = {
     'ai.err.quota':'تم بلوغ الحد المجاني من Google. حاول لاحقًا.', 'ai.err.config':'رفضت Google الطلب. تحقق من المفتاح واسم النموذج في dashboard/js/config.js.',
     'ai.err.busy':'الخدمة مشغولة. حاول بعد بضع دقائق.', 'ai.err.slow':'استغرق الذكاء الاصطناعي وقتًا طويلًا. حاول بعد بضع دقائق.', 'ai.err.offline':'تعذر الوصول إلى الذكاء الاصطناعي. تحقق من الإنترنت.',
     'ai.err.badanswer':'إجابة الذكاء الاصطناعي غير واضحة.', 'ai.err.minute':'أسئلة كثيرة في وقت واحد. انتظر دقيقة ثم حاول.',
-    'alerts.subtitle':'إدارة الإشعارات وحالات الشذوذ في النظام.', 'alerts.all':'كل التنبيهات', 'alerts.active':'نشطة', 'alerts.resolved':'تم حلّها', 'alerts.filter':'تصفية',
-    'alerts.critical':'حرج', 'alerts.warning':'تحذير', 'alerts.info':'معلومة', 'alerts.none':'لا توجد تنبيهات.',
-    'hist.subtitle':'تحليل معايير جودة المياه عبر الزمن.', 'hist.last30':'آخر 30 يومًا', 'hist.last7':'آخر 7 أيام', 'hist.last90':'آخر 90 يومًا',
-    'hist.exportData':'تصدير البيانات', 'hist.parameters':'المعايير', 'hist.ammonia':'الأمونيا الكلية', 'hist.do':'الأكسجين الذائب', 'hist.temp':'درجة الحرارة', 'hist.ph':'مستوى الأس الهيدروجيني',
-    'hist.chartType':'نوع الرسم البياني', 'hist.line':'خطي', 'hist.bar':'أعمدة', 'hist.ammoniaTrends':'اتجاهات الأمونيا الكلية', 'hist.optimalRange':'يعتمد المستوى الآمن على الحموضة والحرارة والملوحة',
-    'hist.average':'المتوسط', 'hist.minimum':'الحد الأدنى', 'hist.maximum':'الحد الأقصى', 'hist.stdDev':'الانحراف المعياري',
+    'alerts.subtitle':'كل مشكلة رصدتها لوحة التحكم. اضغط على أي منها لترى ماذا تفعل.', 'alerts.all':'الكل', 'alerts.active':'نشطة', 'alerts.resolved':'انتهت',
+    'alerts.none':'لا توجد مشاكل مسجلة.', 'alerts.noneActive':'لا توجد مشاكل نشطة.', 'alerts.low':'{name} أقل من الحد الآمن', 'alerts.high':'{name} أعلى من الحد الآمن',
+    'alerts.soFar':'بدأت {start}، منذ {length}', 'alerts.lasted':'من {start} إلى {end}، استمرت {length}',
+    'alerts.noData':'بدأت {start}، لا بيانات منذ {end}', 'alerts.cut':'بدأت {start}، توقفت البيانات {end}', 'alerts.unknownEnd':'النهاية غير معروفة',
+    'alerts.worst.low':'أدنى قراءة', 'alerts.worst.high':'أعلى قراءة', 'alerts.nextTime':'ماذا تفعل إذا تكررت',
+    'time.short':'أقل من دقيقة', 'time.h':'س', 'time.min':'د',
+    'hist.subtitle':'تُحفظ القراءات فقط أثناء فتح لوحة التحكم، في هذا المتصفح، لآخر 24 ساعة.', 'hist.h1':'ساعة', 'hist.h6':'6 ساعات', 'hist.h24':'24 ساعة',
+    'hist.reading':'القراءة', 'hist.critical':'الحد الحرج', 'hist.gap':'الفراغ في الخط يعني عدم وجود بيانات.', 'hist.empty':'لا توجد قراءات محفوظة لهذا الخزان بعد.',
+    'hist.noValue':'لا توجد قراءات.', 'hist.toxicAmmonia':'الأمونيا السامة', 'hist.lowest':'الأدنى', 'hist.average':'المتوسط', 'hist.highest':'الأعلى', 'hist.table':'عرض الأرقام في جدول', 'hist.time':'الوقت',
     'device.subtitle':'معلومات الطاقة والاتصال والعتاد لصندوق مستشعرات الخزان 1.', 'device.powerStatus':'حالة الطاقة', 'device.battery':'البطارية 82٪',
     'device.solarCharging':'☀️ شحن بالطاقة الشمسية', 'device.good':'جيد', 'device.connStatus':'حالة الاتصال', 'device.wifiConnected':'متصل بشبكة WiFi',
     'device.signalStrength':'قوة الإشارة: <b>قوية</b>', 'device.dataCurrent':'البيانات محدّثة', 'device.lastReboot':'آخر إعادة تشغيل',
@@ -138,12 +152,10 @@ function applyLanguage(lang){
     if(dict[key] !== undefined) el.innerHTML = dict[key];
   });
 
-  setSyncConnected(syncConnected);
   renderConnection();
-  updateTankHeading();
-  updateHealthCard(selectedTankId);
   renderParams();
-  renderAlertsPage(document.querySelector('#alertSeg button.active')?.dataset.filter || 'all');
+  renderAlertsPage();
+  renderHistory();
   renderTanks();
   renderReports();
   renderSettings();
@@ -167,8 +179,6 @@ const params = [
   {key:'salinity',   name:'Salinity', nameAr:'الملوحة', icon:'salinity', color:'#d68910'},
   {key:'waterlevel', name:'Water Level', nameAr:'مستوى الماء', icon:'waterlevel', color:'#1a9c72'},
 ];
-
-const alerts = [];   // filled by pushAlert() from live readings
 
 /* Filled by applyReading(). Until a tank sends data it is offline and shows no numbers. */
 const NO_DATA = { online:false, offline:true, health:'--', temp:'--', do:'--', warn:false };
@@ -195,17 +205,6 @@ const settings = [
 ];
 
 /* ---------------- render helpers ---------------- */
-function severityColors(sev){
-  return sev === 'critical' ? {bg:'var(--red-100)', fg:'var(--red-600)'} :
-         sev === 'warning' ? {bg:'var(--amber-100)', fg:'var(--amber-600)'} :
-         {bg:'#e6efff', fg:'var(--blue-500)'};
-}
-function alertIconSvg(sev){
-  if(sev==='critical') return '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>';
-  if(sev==='warning') return '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>';
-  return '<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>';
-}
-
 /* gauge background: red / amber / green bands placed at the real limits */
 function gaugeGradient(l){
   const at = v => ((v - l.gaugeMin) / (l.gaugeMax - l.gaugeMin)) * 100;
@@ -230,9 +229,26 @@ function toxicAmmoniaText(readings){
   return v === null ? null : `${v.toFixed(3)} mg/L`;
 }
 
+/* Says in words how a reading compares with its safe range. */
+function levelChip(key, readings, old){
+  const sev = WaterQuality.severity(key, readings);
+  if(sev === null) return '';
+  if(old) return `<span class="ai-level">${txt('level.old')}</span>`;
+  if(sev === 'ok') return `<span class="ai-level safe">${txt('level.ok')}</span>`;
+  const side = WaterQuality.judged(key, readings) < WaterQuality.LIMITS[key].safeMin ? 'Low' : 'High';
+  return sev === 'crit' ? `<span class="ai-level critical">${txt('level.very' + side)}</span>`
+    : `<span class="ai-level warning">${txt('level.' + side.toLowerCase())}</span>`;
+}
+function trendHtml(key){
+  const dir = trendOf(selectedTankId, key);
+  if(!dir) return '';
+  const path = dir === 'up' ? '<path d="M12 19V5M6 11l6-6 6 6"/>' : '<path d="M12 5v14M6 13l6 6 6-6"/>';
+  return `<span class="param-trend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>${txt('trend.' + dir)}</span>`;
+}
+
 function renderParams(){
   const grid = document.getElementById('paramsGrid');
-  const readings = readingsByTank[selectedTankId] || {};
+  const readings = readingsByTank[selectedTankId] || {}, old = !liveTanks.has(selectedTankId);
   grid.innerHTML = params.map(p => {
     const l = WaterQuality.LIMITS[p.key];
     const sev = WaterQuality.severity(p.key, readings);
@@ -242,12 +258,12 @@ function renderParams(){
       : '';
     return `
     <div class="card param-card ${cls}" data-key="${p.key}">
-      <span class="live-flag">LIVE</span>
       <div class="param-top">
         <div class="param-icon" style="background:${p.color}22; color:${p.color};">${icon(p.icon)}</div>
         <div class="param-name">${T(p,'name')}</div>
       </div>
-      <div class="param-value">${p.value}<span class="unit">${p.value === '--' ? '' : l.unit}</span></div>
+      <div class="param-value"><span dir="ltr">${p.value}<span class="unit">${p.value === '--' ? '' : l.unit}</span></span></div>
+      <div class="param-state">${levelChip(p.key, readings, old)}${old ? '' : trendHtml(p.key)}</div>
       ${toxic}
       <div class="gauge-track" style="background:${gaugeGradient(l)};">
         ${p.pos === null ? '' : `<div class="gauge-marker" style="left:${p.pos}%;"></div>`}
@@ -255,40 +271,6 @@ function renderParams(){
       <div class="gauge-range"><span>${txt('dash.safe')}${p.key === 'ammonia' ? ' (' + txt('dash.toxicPart') + ')' : ''}</span><span dir="ltr">${safeRangeText(p.key)}</span></div>
     </div>`;
   }).join('');
-}
-function flashParamCard(key){
-  const card = document.querySelector(`.param-card[data-key="${key}"]`);
-  if(!card) return;
-  card.classList.add('flash');
-  setTimeout(()=> card.classList.remove('flash'), 900);
-}
-
-function renderAlertsPage(filter='all'){
-  const active = alerts.filter(a=>a.active).length;
-  document.querySelector('.nav-badge').textContent = active;
-  document.querySelector('.nav-badge').hidden = !active;
-  document.querySelector('.icon-btn .ping').hidden = !active;
-  document.querySelector('#alertSeg [data-filter="all"] .count').textContent = alerts.length;
-  document.querySelector('#alertSeg [data-filter="active"] .count').textContent = active;
-  let list = alerts;
-  if(filter === 'active') list = alerts.filter(a=>a.active);
-  if(filter === 'resolved') list = alerts.filter(a=>!a.active);
-  document.getElementById('alertsList').innerHTML = list.map(a=>{
-    const label = a.sev==='critical'? txt('alerts.critical') : a.sev==='warning'? txt('alerts.warning') : txt('alerts.info');
-    return `<div class="alert-item ${a.sev}">
-      <div class="row-icon" style="background:${severityColors(a.sev).bg}; color:${severityColors(a.sev).fg}; width:34px;height:34px;">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${alertIconSvg(a.sev)}</svg>
-      </div>
-      <div class="body">
-        <p class="row-title">${T(a,'title')}</p>
-        <p class="row-sub">${T(a,'sub')}</p>
-      </div>
-      <div class="alert-meta">
-        <span class="badge ${a.sev}">${label}</span>
-        <span class="row-time">${T(a,'time')}</span>
-      </div>
-    </div>`;
-  }).join('') || `<p class="ai-note" style="padding:16px 20px;">${txt('alerts.none')}</p>`;
 }
 
 function renderTanks(){
@@ -345,21 +327,44 @@ function renderSettings(){
 }
 
 /* ---------------- nav / interactivity ---------------- */
-function goTo(page){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.getElementById('page-'+page)?.classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.page===page));
-  window.scrollTo({top:0, behavior:'smooth'});
+/* Phone menu: the same pages as the sidebar, with its icons. */
+const TABS = { dashboard:'tab.home', ai:'tab.ai', alerts:'tab.alerts', history:'tab.history' };
+const MORE_PAGES = ['tanks', 'device', 'reports', 'settings', 'help'];
+const moreMenu = document.getElementById('moreMenu');
+function buildPhoneMenu(){
+  const inSidebar = page => document.querySelector(`#navList [data-page="${page}"]`);
+  document.getElementById('tabbar').innerHTML = Object.keys(TABS).map(page =>
+    `<button data-page="${page}">${inSidebar(page).querySelector('svg').outerHTML}<span data-i18n="${TABS[page]}">${txt(TABS[page])}</span>${page === 'alerts' ? '<span class="nav-badge" hidden></span>' : ''}</button>`).join('')
+    + `<button id="moreBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span data-i18n="tab.more">${txt('tab.more')}</span></button>`;
+  document.getElementById('moreList').append(...MORE_PAGES.map(page => inSidebar(page).cloneNode(true)));
+  document.getElementById('moreBtn').addEventListener('click', () => moreMenu.showModal());
+  document.getElementById('moreClose').addEventListener('click', () => moreMenu.close());
+  moreMenu.addEventListener('click', e => { if(e.target === moreMenu) moreMenu.close(); });   // a tap outside the menu
 }
-document.querySelectorAll('.nav-item').forEach(n=>n.addEventListener('click', ()=>goTo(n.dataset.page)));
-document.querySelectorAll('[data-page-link]').forEach(n=>n.addEventListener('click', e=>{e.preventDefault(); goTo(n.dataset.pageLink);}));
+buildPhoneMenu();
 
-document.getElementById('alertSeg').addEventListener('click', e=>{
-  const btn = e.target.closest('button'); if(!btn) return;
-  document.querySelectorAll('#alertSeg button').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  renderAlertsPage(btn.dataset.filter);
-});
+/* The page is kept in the address (#alerts), so the phone's Back button works. */
+function showPage(){
+  const wanted = location.hash.slice(1), page = document.getElementById('page-' + wanted) ? wanted : 'dashboard';
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
+  document.querySelectorAll('[data-page]').forEach(n => {
+    n.classList.toggle('active', n.dataset.page === page);
+    if(n.dataset.page === page) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current');
+  });
+  document.getElementById('moreBtn').classList.toggle('active', MORE_PAGES.includes(page));
+  renderAlertsPage();
+  renderHistory();
+}
+function goTo(page){
+  if(moreMenu.open) moreMenu.close();
+  if(location.hash.slice(1) !== page) history.pushState(null, '', '#' + page);
+  showPage();
+  window.scrollTo(0, 0);
+  document.getElementById('content').focus({ preventScroll:true });
+}
+window.addEventListener('popstate', showPage);
+document.querySelectorAll('[data-page]').forEach(n=>n.addEventListener('click', ()=>goTo(n.dataset.page)));
+document.querySelectorAll('[data-page-link]').forEach(n=>n.addEventListener('click', e=>{e.preventDefault(); goTo(n.dataset.pageLink);}));
 
 document.querySelectorAll('.tabs').forEach(tabgroup=>{
   tabgroup.addEventListener('click', e=>{
@@ -421,6 +426,26 @@ function recordHistory(tankId, readings){
   while(list.length > 2 && now - list[1].ts > HISTORY_MS) list.shift();
 }
 
+/* How far a reading must move to count as a real change: sensors wander a little all the time. */
+function realMove(key){
+  const l = WaterQuality.LIMITS[key];
+  return key === 'ammonia' ? 0.05 : Math.max((l.safeMax - l.safeMin) * 0.15, 2 / 10 ** l.decimals);
+}
+/* 'up', 'down' or null: which way a reading moved last. Averages of 3 samples are
+   compared so sensor noise does not draw an arrow. */
+const TREND_MS = 5 * 60 * 1000;
+function trendOf(tankId, key){
+  const values = (readingHistory[tankId] || [])
+    .filter(x => Date.now() - x.ts <= TREND_MS && x.readings[key] !== undefined).map(x => x.readings[key]);
+  const average = end => (values[end] + values[end - 1] + values[end - 2]) / 3;
+  const now = average(values.length - 1);
+  for(let i = values.length - 2; i >= 2; i--){
+    const change = now - average(i);
+    if(Math.abs(change) > realMove(key) + 1e-9) return change > 0 ? 'up' : 'down';
+  }
+  return null;
+}
+
 function showTankReadings(tankId){
   const readings = readingsByTank[tankId] || {};
   Object.keys(paramByKey).forEach(key => {
@@ -433,30 +458,23 @@ function showTankReadings(tankId){
 }
 showTankReadings(selectedTankId);
 
-let alertUid = 1000;
-const alertState = {}; // `${tankId}:${key}` -> 'ok' | 'warn' | 'crit'
-const paramNames = { do:'Dissolved Oxygen', ph:'pH', temp:'Temperature', ammonia:'Ammonia', turb:'Turbidity', salinity:'Salinity', waterlevel:'Water Level' };
-const paramNamesAr = { do:'الأكسجين الذائب', ph:'الحموضة', temp:'درجة الحرارة', ammonia:'الأمونيا', turb:'العكارة', salinity:'الملوحة', waterlevel:'مستوى الماء' };
-
 function setSyncConnected(v){
   if(syncConnected !== v) logEvent(v ? 'Device simulator connected' : 'Device simulator disconnected');
   syncConnected = v;
-  const pill = document.getElementById('syncPill');
-  const text = document.getElementById('syncPillText');
-  pill.classList.toggle('linked', v);
-  text.textContent = v ? txt('topbar.syncLinked') : txt('topbar.syncWaiting');
 }
 
-/* Says whether the tank on screen is sending data, and warns when its numbers are old. */
+/* The one place that says whether the tank on screen is sending data. Warns when its numbers are old. */
 function renderConnection(){
   const online = liveTanks.has(selectedTankId), last = lastReadingAt[selectedTankId];
-  const label = txt(online ? 'topbar.online' : 'topbar.offline');
+  const names = currentLang === 'ar' ? TANK_NAME_BY_ID_AR : TANK_NAME_BY_ID;
+  document.getElementById('tankPicker').setAttribute('aria-label', txt('topbar.chooseTank'));
   document.getElementById('onlinePill').classList.toggle('off', !online);
-  document.getElementById('onlinePillText').textContent = label;
-  const device = document.getElementById('deviceOnline');
-  device.classList.toggle('online', online);
-  device.textContent = label;
+  document.getElementById('onlinePillText').textContent = txt(online ? 'topbar.online' : 'topbar.offline');
+  document.getElementById('readingsTitle').textContent = txt('dash.readings').replace('{tank}', names[selectedTankId]);
   const old = !online && last !== undefined, note = document.getElementById('oldDataNote');
+  const lastEl = document.getElementById('lastReading');
+  lastEl.hidden = !online;
+  if(online) lastEl.textContent = txt('dash.lastReading').replace('{time}', clockTime(last));
   note.hidden = !old;
   if(old) note.textContent = txt('dash.oldData').replace('{time}', clockTime(last));
   document.getElementById('paramsGrid').classList.toggle('old', old);
@@ -473,32 +491,13 @@ function checkConnection(){
   });
   if(!liveTanks.size) setSyncConnected(false);
   renderConnection();
-  updateHealthCard(selectedTankId);
+  renderParams();
+  renderAlertsPage();
+  renderHistory();
   renderTanks();
   if(typeof renderAiPanels === 'function') renderAiPanels();
 }
 setInterval(checkConnection, 1000);
-
-function updateHealthCard(tankId){
-  const t = tanks.find(x => x.id === tankId);
-  if(!t) return;
-  const valueEl = document.querySelector('.health-value');
-  const subEl = document.querySelector('.health-sub');
-  const iconWrap = document.querySelector('.health-icon');
-  if(!valueEl) return;
-  const metaVal = document.querySelector('.meta-value');
-  if(metaVal) metaVal.textContent = T(t,'updated');
-  const colorMap = { '--':['var(--ink-500)','var(--ink-100)'], Good:['var(--green-600)','var(--green-100)'], Warning:['var(--amber-600)','var(--amber-100)'], Critical:['var(--red-600)','var(--red-100)'] };
-  const [fg,bg] = colorMap[t.health] || colorMap.Good;
-  valueEl.textContent = healthLabel(t.health);
-  valueEl.style.color = fg;
-  if(iconWrap){ iconWrap.style.background = bg; const svg = iconWrap.querySelector('svg'); if(svg) svg.style.color = fg; }
-  if(subEl){
-    if(t.health === 'Good') subEl.textContent = txt('dash.healthGood');
-    else if(t.health === '--') subEl.textContent = txt('dash.healthNoData').replace('{tank}', T(t,'name'));
-    else subEl.textContent = txt('dash.healthAttention').replace('{tank}', T(t,'name').split(' - ')[0]);
-  }
-}
 
 /* Rolling log of things that changed in the app (alerts fired/cleared,
    readings crossing thresholds, tank/sync events). The AI assistant reads
@@ -514,24 +513,7 @@ function logEvent(text, tankId){
 }
 
 function clockTime(ts){ return new Date(ts).toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' }); }
-function alertTime(){
-  const time = clockTime(Date.now());
-  return { time: `Today, ${time}`, timeAr: `اليوم، ${time}` };
-}
-function pushAlert(sev, tankId, text){
-  alerts.unshift(Object.assign({ sev, active:true, _uid: alertUid++ }, text, alertTime()));
-  if(alerts.length > 40) alerts.length = 40;
-  logEvent(`New ${sev} alert — ${text.title}: ${text.sub}`, tankId);
-}
-/* Marks every active alert with this title resolved; returns whether there was one. */
-function resolveAlert(title){
-  const open = alerts.filter(x => x.title === title && x.active);
-  open.forEach(a => { a.active = false; });
-  return open.length > 0;
-}
-
 function applyReading(tankId, readingParams){
-  const tankName = (TANK_NAME_BY_ID[tankId] || `Tank ${tankId}`);
   const before = readingsByTank[tankId] || {};
   const readings = Object.assign({}, before, readingParams);
   readingsByTank[tankId] = readings;
@@ -539,51 +521,9 @@ function applyReading(tankId, readingParams){
   liveTanks.add(tankId);
   lastReadingAt[tankId] = Date.now();
   setSyncConnected(true);
-  if(wasOffline){
-    renderConnection();
-    if(typeof renderAiPanels === 'function') renderAiPanels();   // a reading can arrive before that file has loaded
-  }
   recordHistory(tankId, readings);
-
-  // check every parameter: a pH or temperature change alone can make ammonia toxic
-  Object.keys(paramByKey).forEach(key=>{
-    const sev = WaterQuality.severity(key, readings);
-    if(sev === null) return;
-    const unit = WaterQuality.LIMITS[key].unit;
-    const valueText = key === 'ammonia'
-      ? `Toxic ammonia is ${toxicAmmoniaText(readings)} (total ${WaterQuality.format(key, readings[key])} ${unit}, pH ${WaterQuality.format('ph', readings.ph)})`
-      : `${paramNames[key]} reading is ${WaterQuality.format(key, readings[key])}${unit ? ' ' + unit : ''}`;
-    const valueTextAr = key === 'ammonia'
-      ? `الأمونيا السامة ${toxicAmmoniaText(readings)} (الكلية ${WaterQuality.format(key, readings[key])} ${unit})`
-      : `قراءة ${paramNamesAr[key]}: ${WaterQuality.format(key, readings[key])}${unit ? ' ' + unit : ''}`;
-
-    const stateKey = tankId + ':' + key;
-    const prevSev = alertState[stateKey] || 'ok';
-    const label = paramNames[key] || key;
-    const titleFor = dir => `${dir} ${label}${tankId!==1 ? ' — '+tankName.split(' - ')[0] : ''}`;
-    const isLow = WaterQuality.judged(key, readings) < WaterQuality.LIMITS[key].safeMin;
-    const alertTitle = titleFor(isLow ? 'Low' : 'High');
-    // a reading can jump straight from too low to too high (or back)
-    const flipped = sev !== 'ok' && prevSev !== 'ok' && resolveAlert(titleFor(isLow ? 'High' : 'Low'));
-
-    if(sev !== 'ok' && (prevSev === 'ok' || flipped)){
-      pushAlert(sev === 'crit' ? 'critical' : 'warning', tankId, {
-        title: alertTitle, sub: valueText, subAr: valueTextAr,
-        titleAr: `${isLow ? 'انخفاض' : 'ارتفاع'} ${paramNamesAr[key]}${tankId!==1 ? ' — '+TANK_NAME_BY_ID_AR[tankId] : ''}`,
-      });
-    } else if(sev === 'ok' && prevSev !== 'ok'){
-      // a safe value no longer says which side it was on, so clear both
-      ['Low','High'].map(titleFor).forEach(title => {
-        if(resolveAlert(title)) logEvent(`Resolved — ${title} back to normal`, tankId);
-      });
-    } else if(sev !== 'ok' && sev !== prevSev){
-      // e.g. warn -> crit or crit -> warn: update the open alert and tell the AI
-      const open = alerts.find(a => a.title === alertTitle && a.active);
-      if(open) Object.assign(open, { sev: sev === 'crit' ? 'critical' : 'warning', sub: valueText, subAr: valueTextAr }, alertTime());
-      logEvent(`${label} severity changed ${prevSev} → ${sev} (${valueText})`, tankId);
-    }
-    alertState[stateKey] = sev;
-  });
+  logReading(tankId, readings);
+  checkAlerts(tankId, readings);
 
   // keep the Tanks overview + tank cards in sync regardless of which tank is on screen
   const t = tanks.find(x => x.id === tankId);
@@ -600,33 +540,25 @@ function applyReading(tankId, readingParams){
   if(tankId === selectedTankId){
     showTankReadings(tankId);
     renderParams();
-      updateHealthCard(tankId);
-    Object.keys(readingParams).filter(key => readings[key] !== before[key]).forEach(key => flashParamCard(key));
+    renderConnection();
+    renderHistory();
   }
-  // the alerts list covers every tank
-  renderAlertsPage(document.querySelector('#alertSeg button.active')?.dataset.filter || 'all');
+  if(typeof renderTankOverview === 'function') wasOffline ? renderAiPanels() : renderTankOverview();   // a reading can arrive before that file has loaded
+  renderAlertsPage();
   renderTanks();
 }
 
 const TANK_NAME_BY_ID = { 1:'Tank 1', 2:'Tank 2', 3:'Tank 3' };
 const TANK_NAME_BY_ID_AR = { 1:'الخزان 1', 2:'الخزان 2', 3:'الخزان 3' };
 
-function updateTankHeading(){
-  const head = document.querySelector('#page-dashboard .page-head p');
-  if(!head) return;
-  const ar = currentLang === 'ar';
-  const name = (ar ? TANK_NAME_BY_ID_AR : TANK_NAME_BY_ID)[selectedTankId] || 'Tank '+selectedTankId;
-  head.textContent = `${ar ? 'نظرة مباشرة على' : 'Live overview of'} ${name}.`;
-}
-
 function switchSelectedTank(tankId, opts={}){
   selectedTankId = tankId;
-  updateTankHeading();
+  document.getElementById('tankPicker').selectedIndex = tankId - 1;
   showTankReadings(tankId);
   renderConnection();
-  updateHealthCard(tankId);
   renderParams();
-  renderAlertsPage();
+  if(typeof renderTankOverview === 'function') renderTankOverview();
+  renderHistory();
   if(!opts.silent) AquaLink.send({ type:'tankSelect', tank: tankId });
 }
 
@@ -640,7 +572,6 @@ AquaLink.onMessage((msg)=>{
     applyReading(msg.tank, msg.params);
   } else if(msg.type === 'tankSelect'){
     if(msg.tank <= 3 && msg.tank !== selectedTankId){
-      document.getElementById('tankPicker').selectedIndex = msg.tank - 1;
       switchSelectedTank(msg.tank, { silent:true });
     }
   } else if(msg.type === 'requestState'){
@@ -652,8 +583,8 @@ AquaLink.onMessage((msg)=>{
 AquaLink.send({ type:'requestState' });
 
 /* init */
+showPage();
 renderConnection();
-updateHealthCard(selectedTankId);
 renderParams();
 renderAlertsPage();
 renderTanks();

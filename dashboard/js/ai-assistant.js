@@ -74,12 +74,11 @@ function trendText(tankId){
   const now = Date.now(), latest = samples[samples.length - 1];
   const start = samples.filter(x => now - x.ts >= AI_SETTINGS.trendMs).pop() || samples[0];
   const minutes = Math.max(1, Math.round((now - start.ts) / 60000));
-  // sensors wander a little all the time; only a real move is worth telling the AI
-  const moved = (k, atLeast) => Math.abs(start.readings[k] - latest.readings[k]) >= atLeast;
+  const moved = k => Math.abs(start.readings[k] - latest.readings[k]) >= realMove(k);   // only real moves are worth telling the AI
   const changes = Object.keys(FishExpert.NAMES)
-    .filter(k => k !== 'ammonia' && moved(k, (WaterQuality.LIMITS[k].safeMax - WaterQuality.LIMITS[k].safeMin) * 0.15))
+    .filter(k => k !== 'ammonia' && moved(k))
     .map(k => `${FishExpert.NAMES[k].en} ${WaterQuality.format(k, start.readings[k])} -> ${WaterQuality.format(k, latest.readings[k])}`);
-  if(moved('ammonia', 0.05)){
+  if(moved('ammonia')){
     changes.push(`total ammonia ${start.readings.ammonia} -> ${latest.readings.ammonia}`);
   }
   const span = `in the last ${Math.min(minutes, AI_SETTINGS.trendMs / 60000)} min`;
@@ -374,6 +373,7 @@ function renderDanger(){
   if(html === dangerHtml) return;
   dangerHtml = html;
   document.getElementById('dangerBody').innerHTML = html;
+  if(html && moreMenu.open) moreMenu.close();   // an open menu would cover the danger box
   document.getElementById('dangerBox').hidden = !html;
 }
 
@@ -439,7 +439,7 @@ function watchTanks(){
   const now = Date.now();
   liveTanks.forEach(id => trackProblems(id, now));
   updateDangers(now);
-  renderDashSuggestions();
+  renderTankOverview();
   reportProblems(now);
   adviseTanks(now);
 }
@@ -507,23 +507,67 @@ function showAiNotice(key){
   el.hidden = !key;
 }
 
-/* Dashboard panel: every tank, with the first thing to do. */
-let dashSuggestionsHtml = null;
-function renderDashSuggestions(){
-  const row = (r, title, step) => `<div class="sugg-row"><span class="ai-level ${r}">${txt('ai.level.' + r)}</span>
-      <div><p class="row-title">${title}</p>${step ? `<p class="row-sub">${txt('ai.firstStep')}: ${aiText(step)}</p>` : ''}</div></div>`;
-  const rows = tanks.filter(t => liveTanks.has(t.id)).map(t => {
-    if(currentProblems(t.id).length){
-      const advice = adviceNow(t.id);
-      return row(advice.level, `${aiTankName(t.id)}: ${aiText(advice.problem)}`, advice.actions[0]);
-    }
-    const routine = tankAdvice?.reports.find(r => r.tank === t.id && r.level === 'safe');
-    return row('safe', `${aiTankName(t.id)}: ${txt('ai.tankSafe')}`, routine?.actions[0]);
+/* ---------------- main page: all tanks, problems first ---------------- */
+const TILE_ICONS = {
+  safe:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  warning:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
+  critical:'<path d="M8 2.5h8L21.5 8v8L16 21.5H8L2.5 16V8Z"/><path d="M12 7.5v5M12 16.5h.01"/>',
+  offline:'<path d="M3 3l18 18M8.5 16a4.5 4.5 0 0 1 7 0M5 12.6a9 9 0 0 1 4.6-2.7M14.5 10a9 9 0 0 1 4.5 2.6M12 20h.01"/>',
+};
+function tankSummary(id){
+  const problems = FishExpert.byUrgency(currentProblems(id));
+  const wasCritical = problems[0]?.sev === 'crit';
+  if(!liveTanks.has(id)){
+    const last = lastReadingAt[id];
+    const since = last === undefined ? txt('dash.noDataYet') : txt('dash.noDataSince').replace('{time}', clockTime(last));
+    return { id, level:'offline', rank: wasCritical ? 0 : 2, step: txt('dash.offlineStep'),
+      problem: since + (wasCritical ? ' ' + txt('dash.lastWasCritical') : '') };
+  }
+  if(!problems.length) return { id, level:'safe', rank:3, problem: txt('dash.allSafe') };
+  const advice = adviceNow(id), others = problems.length - 1;
+  return { id, level: advice.level, rank: wasCritical ? 0 : 1,
+    problem: aiText(FishExpert.builtInReport(id, [problems[0]]).problem).replace(/(?<=\d) (?=\S+\))/, '\u00a0'),   // keep "3.1 mg/L" on one line
+    more: others ? txt('dash.moreProblems').replace('{n}', others) : '',
+    step: advice.actions[0] && aiText(advice.actions[0]) };
+}
+
+/* Each tank keeps its own button, so a click or the keyboard focus survives a redraw. */
+const tankTiles = tanks.map(t => {
+  const el = document.createElement('button');
+  el.dataset.tank = t.id;
+  document.getElementById('tankTiles').append(el);
+  return { id: t.id, el, html: null };
+});
+let tankAdviceHtml = null;
+function renderTankOverview(){
+  const box = document.getElementById('tankTiles');
+  const sorted = tankTiles.map(tile => Object.assign(tile, { now: tankSummary(tile.id) }))
+    .sort((a, b) => a.now.rank - b.now.rank || a.id - b.id);
+  sorted.forEach(tile => {
+    const t = tile.now;
+    tile.el.className = `card tank-tile ${t.level}`;
+    tile.el.setAttribute('aria-pressed', t.id === selectedTankId);
+    const html = `<span class="tile-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TILE_ICONS[t.level]}</svg>
+        <b>${aiTankName(t.id)}</b><span class="ai-level ${t.level}">${txt(t.level === 'offline' ? 'topbar.offline' : 'ai.level.' + t.level)}</span></span>
+      <span class="tile-problem">${t.problem}</span>
+      ${t.more ? `<span class="tile-more">${t.more}</span>` : ''}
+      ${t.step ? `<span class="tile-step"><b>${txt('ai.firstStep')}:</b> ${t.step}</span>` : ''}`;
+    if(html !== tile.html) tile.el.innerHTML = tile.html = html;
   });
-  const html = rows.join('') || `<p class="row-sub">${txt('ai.noDevice')}</p>`;
-  if(html === dashSuggestionsHtml) return;
-  dashSuggestionsHtml = html;
-  document.getElementById('dashSugg').innerHTML = html;
+  if(sorted.some((tile, i) => box.children[i] !== tile.el)){
+    const focused = document.activeElement;
+    box.append(...sorted.map(tile => tile.el));
+    if(box.contains(focused)) focused.focus({ preventScroll:true });
+  }
+
+  // all the steps for the chosen tank, or the regular advice when it is fine
+  const live = liveTanks.has(selectedTankId), inTrouble = live && currentProblems(selectedTankId).length > 0;
+  const regular = live && tankAdvice?.reports.find(r => r.tank === selectedTankId && r.level === 'safe');
+  const advice = inTrouble ? reportHtml(adviceNow(selectedTankId), 'alert') : regular ? reportHtml(regular, 'advice') : '';
+  if(advice === tankAdviceHtml) return;
+  tankAdviceHtml = advice;
+  document.getElementById('tankAdvice').innerHTML = advice;
+  document.getElementById('tankAdvicePanel').hidden = !advice;
 }
 
 function renderAiPanels(){
@@ -537,10 +581,19 @@ function renderAiPanels(){
   document.getElementById('aiLog').innerHTML = aiLog.map(entryHtml).join('') || `<p class="ai-note">${txt('ai.empty')}</p>`;
   showAiNotice(aiNoticeKey);
   renderDanger();
-  renderDashSuggestions();
+  renderTankOverview();
 }
 
 /* ---------------- wiring ---------------- */
+document.getElementById('tankTiles').addEventListener('click', e => {
+  const tile = e.target.closest('[data-tank]');
+  if(!tile) return;
+  switchSelectedTank(Number(tile.dataset.tank));
+  // on a phone the readings are below the screen
+  if(matchMedia('(max-width: 760px)').matches){
+    document.getElementById('readingsHead').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+});
 document.getElementById('aiAskBtn').addEventListener('click', () => {
   const box = document.getElementById('aiQuestion'), q = box.value.trim();
   if(!q || aiBusy) return;
@@ -562,4 +615,5 @@ document.getElementById('dangerOk').addEventListener('click', () => {
 document.getElementById('aiSummaryBtn').addEventListener('click', askSummary);
 
 renderAiPanels();
+showPage();
 setInterval(watchTanks, 1000);

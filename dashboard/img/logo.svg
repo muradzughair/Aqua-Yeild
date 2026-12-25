@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fc4c6"/><stop offset="1" stop-color="#0b7a86"/></linearGradient>
+    <clipPath id="drop"><path d="M32 2C32 2 9 25 9 40a23 22 0 0 0 46 0C55 25 32 2 32 2Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#drop)">
+    <path fill="url(#water)" d="M0 0h64v64H0z"/>
+    <path fill="#0a5f6a" d="M0 52c8-5 14-5 22-1s15 4 22 0 13-4 20 0v13H0z"/>
+  </g>
+  <path fill="#fff" d="M14 37c6-9 20-11 28-2l8-6c-1.5 5-1.5 11 0 16l-8-6c-8 9-22 7-28-2Z"/>
+  <circle cx="22.5" cy="35.5" r="2" fill="#0a5f6a"/>
+</svg>
