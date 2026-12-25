@@ -38,12 +38,13 @@ const I18N = {
     'dash.safe':'Safe', 'dash.toxicPart':'Toxic part', 'dash.toxicUnknown':'needs pH, temperature and salinity',
     'ai.subtitle':'Barramundi expert for your tanks. It suggests; you decide.', 'ai.ask':'Ask the fish expert', 'ai.askBtn':'Ask',
     'ai.placeholder':'Ask about your tanks, fish or water…', 'ai.summaryBtn':'Daily summary', 'ai.logTitle':'Answers and alerts',
-    'ai.q.now':'What should I do right now?', 'ai.q.feed':'How much should I feed today?', 'ai.q.health':'Any health risk?', 'ai.q.explain':'Explain these readings',
-    'ai.usedToday':'AI used today:', 'ai.use.alert':'alerts', 'ai.use.question':'questions', 'ai.use.summary':'summary',
+    'ai.adviceTitle':'Advice for each tank', 'ai.adviceTimes':'Updated {time}. Next advice at {next}.', 'ai.status':'Tank status', 'ai.tankSafe':'No problems right now',
+    'ai.dangerTitle':'Danger: act now', 'ai.dangerOk':'Got it', 'ai.dangerCleared':'This tank is no longer critical.', 'ai.retry':'Try again',
+    'ai.usedToday':'AI used today:', 'ai.use.alert':'alerts', 'ai.use.question':'questions', 'ai.use.advice':'tank advice', 'ai.use.summary':'summary',
     'ai.level.safe':'Safe', 'ai.level.warning':'Warning', 'ai.level.critical':'Critical', 'ai.level.unknown':'Unknown', 'ai.wholeFarm':'Whole farm',
-    'ai.problem':'What is wrong', 'ai.cause':'Likely cause', 'ai.answer':'Answer', 'ai.reason':'Why', 'ai.actions':'What to do now', 'ai.recheck':'Check again', 'ai.firstStep':'First step',
+    'ai.problem':'What is wrong', 'ai.cause':'Likely cause', 'ai.reason':'Why', 'ai.actions':'What to do now', 'ai.recheck':'Check again', 'ai.firstStep':'First step',
     'ai.kind.alert':'Problem detected', 'ai.kind.summary':'Daily summary', 'ai.source.ai':'AI', 'ai.source.builtin':'Built-in steps',
-    'ai.thinking':'The AI is analysing…', 'ai.empty':'No answers yet.', 'ai.noProblems':'No problems detected.', 'ai.noDevice':'Waiting for live readings.',
+    'ai.thinking':'The AI is analysing…', 'ai.empty':'No answers yet.', 'ai.noDevice':'Waiting for live readings.',
     'ai.outOfScope':'I can only help with your fish, tanks and water.',
     'ai.err.nokey':'No AI key found. Add your Gemini key to dashboard/js/config.js.', 'ai.err.limit':"Today's AI limit for this is used up. It resets at midnight Pacific time.",
     'ai.err.quota':'Google says the free limit is reached. Try again later.', 'ai.err.config':'Google rejected the request. Check the key and model name in dashboard/js/config.js.',
@@ -87,12 +88,13 @@ const I18N = {
     'dash.safe':'الآمن', 'dash.toxicPart':'الجزء السام', 'dash.toxicUnknown':'يتطلب الحموضة والحرارة والملوحة',
     'ai.subtitle':'خبير أسماك الباراموندي لخزاناتك. هو يقترح وأنت تقرر.', 'ai.ask':'اسأل خبير الأسماك', 'ai.askBtn':'اسأل',
     'ai.placeholder':'اسأل عن خزاناتك أو أسماكك أو الماء…', 'ai.summaryBtn':'الملخص اليومي', 'ai.logTitle':'الإجابات والتنبيهات',
-    'ai.q.now':'ماذا أفعل الآن؟', 'ai.q.feed':'كم أُطعم الأسماك اليوم؟', 'ai.q.health':'هل يوجد خطر صحي؟', 'ai.q.explain':'اشرح هذه القراءات',
-    'ai.usedToday':'استخدام الذكاء الاصطناعي اليوم:', 'ai.use.alert':'تنبيهات', 'ai.use.question':'أسئلة', 'ai.use.summary':'ملخص',
+    'ai.adviceTitle':'نصائح لكل خزان', 'ai.adviceTimes':'آخر تحديث {time}. النصيحة التالية {next}.', 'ai.status':'حالة الخزان', 'ai.tankSafe':'لا توجد مشاكل الآن',
+    'ai.dangerTitle':'خطر: تصرّف الآن', 'ai.dangerOk':'فهمت', 'ai.dangerCleared':'لم يعد هذا الخزان في حالة حرجة.', 'ai.retry':'حاول مرة أخرى',
+    'ai.usedToday':'استخدام الذكاء الاصطناعي اليوم:', 'ai.use.alert':'تنبيهات', 'ai.use.question':'أسئلة', 'ai.use.advice':'نصائح الخزانات', 'ai.use.summary':'ملخص',
     'ai.level.safe':'آمن', 'ai.level.warning':'تحذير', 'ai.level.critical':'حرج', 'ai.level.unknown':'غير معروف', 'ai.wholeFarm':'المزرعة كاملة',
-    'ai.problem':'ما المشكلة', 'ai.cause':'السبب المحتمل', 'ai.answer':'الإجابة', 'ai.reason':'لماذا', 'ai.actions':'ماذا تفعل الآن', 'ai.recheck':'أعد الفحص', 'ai.firstStep':'الخطوة الأولى',
+    'ai.problem':'ما المشكلة', 'ai.cause':'السبب المحتمل', 'ai.reason':'لماذا', 'ai.actions':'ماذا تفعل الآن', 'ai.recheck':'أعد الفحص', 'ai.firstStep':'الخطوة الأولى',
     'ai.kind.alert':'تم رصد مشكلة', 'ai.kind.summary':'الملخص اليومي', 'ai.source.ai':'ذكاء اصطناعي', 'ai.source.builtin':'خطوات مدمجة',
-    'ai.thinking':'الذكاء الاصطناعي يحلل…', 'ai.empty':'لا توجد إجابات بعد.', 'ai.noProblems':'لم يتم رصد أي مشكلة.', 'ai.noDevice':'بانتظار القراءات المباشرة.',
+    'ai.thinking':'الذكاء الاصطناعي يحلل…', 'ai.empty':'لا توجد إجابات بعد.', 'ai.noDevice':'بانتظار القراءات المباشرة.',
     'ai.outOfScope':'يمكنني المساعدة فقط في أسماكك وخزاناتك ومائك.',
     'ai.err.nokey':'لا يوجد مفتاح. أضف مفتاح Gemini إلى الملف dashboard/js/config.js.', 'ai.err.limit':'انتهى الحد اليومي لهذا الاستخدام. يتجدد عند منتصف الليل بتوقيت المحيط الهادئ.',
     'ai.err.quota':'تم بلوغ الحد المجاني من Google. حاول لاحقًا.', 'ai.err.config':'رفضت Google الطلب. تحقق من المفتاح واسم النموذج في dashboard/js/config.js.',
@@ -408,6 +410,7 @@ Object.keys(paramByKey).forEach(key => { readingsByTank[selectedTankId][key] = p
 
 /* Tanks that have sent real readings since this page opened, and what changed over time. */
 const liveTanks = new Set();
+const lastReadingAt = {};    // tankId -> time of the newest message from the device
 const readingHistory = {};   // tankId -> [{ ts, readings }], oldest first
 const HISTORY_MS = 15 * 60 * 1000;
 function recordHistory(tankId, readings){
@@ -501,6 +504,7 @@ function applyReading(tankId, readingParams){
   const readings = Object.assign({}, readingsByTank[tankId], readingParams);
   readingsByTank[tankId] = readings;
   liveTanks.add(tankId);
+  lastReadingAt[tankId] = Date.now();
   recordHistory(tankId, readings);
 
   // check every parameter: a pH or temperature change alone can make ammonia toxic

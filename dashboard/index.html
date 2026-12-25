@@ -155,12 +155,6 @@
             <h3 data-i18n="ai.ask">Ask the fish expert</h3>
             <button class="btn-secondary" id="aiSummaryBtn" data-i18n="ai.summaryBtn">Daily summary</button>
           </div>
-          <div class="ai-quick-row">
-            <button class="ai-quick-chip" data-i18n="ai.q.now" data-prompt="Based on the current readings, what should I do right now?">What should I do right now?</button>
-            <button class="ai-quick-chip" data-i18n="ai.q.feed" data-prompt="How much should I feed this tank today, and at what times, given the current readings?">How much should I feed today?</button>
-            <button class="ai-quick-chip" data-i18n="ai.q.health" data-prompt="Do the current readings put the fish at any health risk I should watch for? What signs should I look for in the fish?">Any health risk?</button>
-            <button class="ai-quick-chip" data-i18n="ai.q.explain" data-prompt="Explain the current readings of this tank in simple words, and how they affect each other.">Explain these readings</button>
-          </div>
           <div class="ai-ask-row">
             <textarea id="aiQuestion" maxlength="1000"></textarea>
             <button class="btn-primary" id="aiAskBtn" data-i18n="ai.askBtn">Ask</button>
@@ -168,6 +162,9 @@
           <p class="ai-note" id="aiNotice" role="status" hidden></p>
           <p class="ai-note" id="aiUsage"></p>
         </div>
+
+        <h2 class="section-title" data-i18n="ai.adviceTitle">Advice for each tank</h2>
+        <div id="aiAdvice"></div>
 
         <h2 class="section-title" data-i18n="ai.logTitle">Answers and alerts</h2>
         <div id="aiLog" aria-live="polite"></div>
@@ -410,6 +407,13 @@
 
     </main>
   </div>
+</div>
+
+<!-- shown over any page while a tank is in danger (ai-assistant.js) -->
+<div class="danger-box" id="dangerBox" role="alert" hidden>
+  <h2 data-i18n="ai.dangerTitle">Danger: act now</h2>
+  <div id="dangerBody"></div>
+  <button class="btn-danger" id="dangerOk" data-i18n="ai.dangerOk">Got it</button>
 </div>
 
 <script src="../shared/water-quality.js"></script>

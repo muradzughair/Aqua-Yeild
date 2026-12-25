@@ -56,13 +56,23 @@ A barramundi expert that runs on Google Gemini. It only makes suggestions.
 
 How it works:
 
-- The dashboard checks every reading itself. It asks the AI only when a
-  critical reading lasts 10 seconds or a warning lasts 1 minute, and not again
-  for the same problem for 30 minutes unless it gets worse.
-- Built-in emergency steps appear at once, and stay if the AI is unavailable.
-- Daily limit: 10 alerts, 9 questions, 1 summary (`AI_SETTINGS`), to fit the
-  free plan's 20 requests a day. The count is kept per browser.
+- **Danger:** when a critical reading lasts 10 seconds, a silent pop-up with the
+  steps opens on whichever page is showing, until someone presses "Got it".
+- **Alerts:** the dashboard checks every reading itself. It asks the AI when a
+  critical reading lasts 10 seconds or a warning lasts 1 minute. While danger
+  goes on it asks again every 30 minutes; an ongoing warning is left to the
+  tank advice.
+- **Tank advice:** every 30 minutes, for each tank. The AI writes it when the
+  readings changed noticeably, at most every 2 hours; the built-in rules write
+  the rest. No advice is given if the device does not confirm its readings.
+- **Questions:** one short, direct reply instead of a full report.
+- Built-in steps appear at once, and stay if the AI is unavailable.
+- Daily limit: 7 alerts, 7 questions, 5 tank advices, 1 summary (`AI_SETTINGS`),
+  to fit the free plan's 20 requests a day. The count is kept per browser.
 - It works only while the dashboard is open, because there is no server yet.
+
+Future improvement: with a paid Gemini plan, let the AI write every 30-minute
+advice, day and night (48 requests a day).
 
 **Important:** the key is used from the browser, so anyone who can open the
 page can read it. Do not put this dashboard online until the Gemini call goes

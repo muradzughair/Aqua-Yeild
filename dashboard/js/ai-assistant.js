@@ -1,8 +1,11 @@
 /* =========================================================================
    AquaYield — AI assistant (Google Gemini).
 
-   - Watches live readings and asks the AI only when a problem lasts.
-   - Shows built-in emergency steps at once; the AI's answer replaces them.
+   - Danger: a pop-up with the steps, on any page, when a critical reading lasts.
+   - Alerts: built-in steps at once; the AI's report replaces them.
+   - Tank advice: every 30 minutes for each tank, by the AI only when it is
+     worth a request, otherwise by the built-in rules.
+   - Questions: one short reply.
    - Keeps inside the free daily limit.
 
    The key is read from js/config.js (git-ignored). It is still visible to
@@ -14,11 +17,15 @@
 const AI_CONFIG = window.AQUAYIELD_AI_CONFIG || {};
 
 const AI_SETTINGS = {
-  dailyLimit: { alert:10, question:9, summary:1 },   // free plan: 20 requests a day
+  dailyLimit: { alert:7, question:7, advice:5, summary:1 },   // free plan: 20 requests a day
   perMinute: 5,                                      // free plan; questions leave one spare for alerts
   holdMs: { crit:10 * 1000, warn:60 * 1000 },        // how long a problem must last
   repeatMs: 30 * 60 * 1000,                          // same problem, same tank
   retryAfterErrorMs: 5 * 60 * 1000,
+  busyRetryMs: 5 * 1000,                             // a question is tried once more if Gemini is busy
+  adviceEveryMs: 30 * 60 * 1000,
+  adviceAiEveryMs: 2 * 60 * 60 * 1000,               // spreads the AI-written advice over the day
+  deviceReplyMs: 2 * 1000,                           // how long the device has to confirm its readings
   timeoutMs: 90 * 1000,
   trendMs: 10 * 60 * 1000,
   logSize: 20,
@@ -37,7 +44,8 @@ function aiSave(name, value){
 function quotaDay(){ return new Date().toLocaleDateString('en-CA', { timeZone:'America/Los_Angeles' }); }
 function aiUsage(){
   const u = aiLoad('usage', null);
-  return u && u.day === quotaDay() ? u : { day: quotaDay(), alert:0, question:0, summary:0, sent:[] };
+  const empty = { day: quotaDay(), alert:0, question:0, advice:0, summary:0, sent:[] };
+  return u && u.day === empty.day ? Object.assign(empty, u) : empty;
 }
 function aiLeft(kind){ return Math.max(0, AI_SETTINGS.dailyLimit[kind] - aiUsage()[kind]); }
 function aiSentLastMinute(){ return aiUsage().sent.filter(ts => Date.now() - ts < 60000).length; }
@@ -109,6 +117,7 @@ class AiError extends Error {
 }
 
 async function askGemini(kind, task){
+  const isQuestion = kind === 'question';
   if(!AI_CONFIG.apiKey || AI_CONFIG.apiKey.startsWith('PASTE_')) throw new AiError('nokey');
   if(aiLeft(kind) <= 0) throw new AiError('limit');
   aiCountRequest(kind);
@@ -123,11 +132,11 @@ async function askGemini(kind, task){
       headers:{ 'Content-Type':'application/json', 'x-goog-api-key': AI_CONFIG.apiKey },
       signal: controller.signal,
       body: JSON.stringify({
-        systemInstruction:{ parts:[{ text: FishExpert.systemPrompt(FARM_PROFILE) }] },
+        systemInstruction:{ parts:[{ text: FishExpert.systemPrompt(FARM_PROFILE, kind) }] },
         contents:[{ role:'user', parts:[{ text: `${farmContext()}\n\n# TASK\n${task}` }] }],
         generationConfig:{
           responseMimeType:'application/json',
-          responseSchema: FishExpert.RESPONSE_SCHEMA,
+          responseSchema: isQuestion ? FishExpert.ANSWER_SCHEMA : FishExpert.REPORTS_SCHEMA,
           thinkingConfig:{ thinkingLevel:'low' },
         },
       }),
@@ -144,17 +153,27 @@ async function askGemini(kind, task){
   }finally{
     clearTimeout(timer);
   }
-  return readAnswer(data);
+  return isQuestion ? readReply(data) : readReports(data);
 }
 
-function readAnswer(data){
+function readJson(data){
   const parts = data?.candidates?.[0]?.content?.parts || [];
   const text = parts.filter(p => !p.thought && p.text).map(p => p.text).join('');
-  let answer;
-  try{ answer = JSON.parse(text); }catch(e){ throw new AiError('badanswer'); }
-  if(answer?.in_scope === false) return { inScope:false, reports:[] };
+  try{ return JSON.parse(text); }catch(e){ throw new AiError('badanswer'); }
+}
+function isText(t){ return !!t && typeof t.en === 'string' && typeof t.ar === 'string'; }
 
-  const isText = t => t && typeof t.en === 'string' && typeof t.ar === 'string';
+/* questions: one short reply */
+function readReply(data){
+  const reply = readJson(data);
+  if(reply?.in_scope === false) return { inScope:false };
+  if(!isText(reply?.answer) || !reply.answer.en.trim() || !reply.answer.ar.trim()) throw new AiError('badanswer');
+  return { inScope:true, answer: reply.answer };
+}
+
+/* alerts, tank advice and the daily summary: one full report per tank */
+function readReports(data){
+  const answer = readJson(data);
   const reports = (Array.isArray(answer?.reports) ? answer.reports : [])
     .filter(r => isText(r.problem) && isText(r.cause) && isText(r.recheck) && Array.isArray(r.actions)
       && (r.tank === 0 || tanks.some(t => t.id === r.tank)))
@@ -165,7 +184,7 @@ function readAnswer(data){
       actions: r.actions.filter(isText).slice(0, 5),
     }));
   if(!reports.length) throw new AiError('badanswer');
-  return { inScope:true, reports };
+  return reports;
 }
 
 /* The AI may raise the danger level, but never show less than the software measured. */
@@ -178,8 +197,11 @@ function safestLevel(tankId, level){
 }
 
 /* ---------------- answers shown on screen ---------------- */
-/* entry: { id, ts, kind, question, status:'pending'|'ai'|'builtin'|'error'|'scope', reason, reports } */
-let aiLog = aiLoad('log', []).map(e => e.status === 'pending'
+/* entry: { id, ts, kind, question, status:'pending'|'ai'|'builtin'|'error'|'scope', reason,
+            answer (questions), reports (everything else) } */
+let aiLog = aiLoad('log', [])
+  .filter(e => e.kind !== 'question' || !e.reports.length)   // questions saved in the old report format
+  .map(e => e.status === 'pending'
   ? Object.assign(e, { status: e.reports.length ? 'builtin' : 'error', reason:'offline' }) : e);
 
 function addEntry(entry){
@@ -198,55 +220,77 @@ function updateEntry(entry, changes){
 
 /* ---------------- questions and daily summary ---------------- */
 let aiBusy = false;
-async function askFarmQuestion(kind, label, task){
-  if(aiBusy) return;
+/* Runs one request the worker asked for. Returns false if it could not start. */
+async function runRequest(kind, entry, work){
+  if(aiBusy) return false;
   if(aiLeft(kind) > 0 && aiSentLastMinute() >= AI_SETTINGS.perMinute - 1){
     showAiNotice('ai.err.minute');
-    return;
+    return false;
   }
   showAiNotice('');
   aiBusy = true;
-  const entry = addEntry({ kind, question: label });
+  if(entry.id) updateEntry(entry, { status:'pending', reason:null });   // trying again
+  else entry = addEntry(entry);
   try{
-    const answer = await askGemini(kind, task);
-    updateEntry(entry, answer.inScope ? { status:'ai', reports: answer.reports } : { status:'scope' });
+    updateEntry(entry, await work());
   }catch(e){
-    // still useful without the AI: show the built-in steps for tanks in trouble
-    const reports = tanks.filter(t => liveTanks.has(t.id) && currentProblems(t.id).length)
-      .map(t => FishExpert.builtInReport(t.id, currentProblems(t.id)));
-    updateEntry(entry, { status: reports.length ? 'builtin' : 'error', reason: e.reason || 'offline', reports });
+    updateEntry(entry, { status:'error', reason: e.reason || 'offline' });
   }finally{
     aiBusy = false;
     renderAiPanels();
   }
+  return true;
 }
 
-function askQuestion(question, label){
-  askFarmQuestion('question', label || question,
-    `The worker is looking at Tank ${selectedTankId}. Answer for that tank unless the question is about another tank or the whole farm. Also add a short report for any other tank that is CRITICAL.\nQuestion: """${question}"""`);
+function askQuestion(question, oldEntry){
+  const task = `Answer the worker's question. If it names no tank, answer for the whole farm and name a tank only where its answer is different. "This tank" means Tank ${selectedTankId}.\nQuestion: """${question}"""`;
+  return runRequest('question', oldEntry || { kind:'question', question }, async () => {
+    let reply;
+    try{
+      reply = await askGemini('question', task);
+    }catch(e){
+      if(e.reason !== 'busy' || aiLeft('question') <= 0) throw e;
+      await new Promise(done => setTimeout(done, AI_SETTINGS.busyRetryMs));
+      reply = await askGemini('question', task);
+    }
+    return reply.inScope ? { status:'ai', answer: reply.answer } : { status:'scope' };
+  });
 }
+
 function askSummary(){
-  askFarmQuestion('summary', null,
-    'Write the daily summary: exactly one report per tank that has live readings. Say how the tank is doing, what changed, what to do next including feeding, and when to check again.');
+  runRequest('summary', { kind:'summary' }, async () => {
+    try{
+      return { status:'ai', reports: await askGemini('summary',
+        'Write the daily summary: exactly one report per tank that has live readings. Say how the tank is doing, what changed, what to do next including feeding, and when to check again.') };
+    }catch(e){
+      return { status:'builtin', reason: e.reason || 'offline', reports: builtInAdviceFor([...liveTanks]) };
+    }
+  });
 }
 
 /* ---------------- automatic reaction to problems ---------------- */
 const problemSince = {};     // "tank:key:dir:sev" -> time first seen
 let alertInFlight = false;
 
+function trackProblems(tankId, now){
+  const seen = currentProblems(tankId).map(p => `${tankId}:${p.key}:${p.dir}:${p.sev}`);
+  Object.keys(problemSince).forEach(id => { if(id.startsWith(tankId + ':') && !seen.includes(id)) delete problemSince[id]; });
+  seen.forEach(id => { problemSince[id] = problemSince[id] || now; });
+}
+function hasLasted(tankId, p, now){
+  return now - problemSince[`${tankId}:${p.key}:${p.dir}:${p.sev}`] >= AI_SETTINGS.holdMs[p.sev];
+}
+
 function dueProblems(tankId, now){
   const asked = aiLoad('asked', {});
   const problems = currentProblems(tankId);
-  const seen = new Set(problems.map(p => `${tankId}:${p.key}:${p.dir}:${p.sev}`));
-  Object.keys(problemSince).forEach(id => { if(id.startsWith(tankId + ':') && !seen.has(id)) delete problemSince[id]; });
-
   const due = problems.some(p => {
-    const id = `${tankId}:${p.key}:${p.dir}`;
-    const since = problemSince[`${id}:${p.sev}`] = problemSince[`${id}:${p.sev}`] || now;
-    if(now - since < AI_SETTINGS.holdMs[p.sev]) return false;
-    const last = asked[id];
+    if(!hasLasted(tankId, p, now)) return false;
+    const last = asked[`${tankId}:${p.key}:${p.dir}`];
     const worse = last && last.sev === 'warn' && p.sev === 'crit';
-    return !last || worse || now - last.ts >= AI_SETTINGS.repeatMs;
+    // a warning that simply goes on is covered by the 30-minute advice; danger is reported again
+    const back = p.sev === 'crit' || problemSince[`${tankId}:${p.key}:${p.dir}:${p.sev}`] > last?.ts;
+    return !last || worse || (back && now - last.ts >= AI_SETTINGS.repeatMs);
   });
   return due ? problems : null;
 }
@@ -259,10 +303,8 @@ function markAsked(found, ts){
   aiSave('asked', asked);
 }
 
-async function watchTanks(){
-  renderDashSuggestions();
+async function reportProblems(now){
   if(alertInFlight) return;
-  const now = Date.now();
   const found = tanks.filter(t => liveTanks.has(t.id))
     .map(t => ({ tankId: t.id, problems: dueProblems(t.id, now) })).filter(x => x.problems);
   if(!found.length || (aiLeft('alert') > 0 && aiSentLastMinute() >= AI_SETTINGS.perMinute)) return;
@@ -272,14 +314,14 @@ async function watchTanks(){
   // built-in steps are on screen immediately; the AI's answer replaces them
   const builtIn = found.map(f => FishExpert.builtInReport(f.tankId, f.problems));
   const covers = {};
-  found.forEach(f => { covers[f.tankId] = f.problems.map(p => `${p.key}:${p.dir}`); });
+  found.forEach(f => { covers[f.tankId] = f.problems.map(p => `${p.key}:${p.dir}:${p.sev}`); });
   const entry = addEntry({ kind:'alert', reports: builtIn, covers });
   try{
     const list = found.map(f => `Tank ${f.tankId}: ${f.problems.map(p => `${FishExpert.NAMES[p.key].en} too ${p.dir} (${p.value}, ${p.sev === 'crit' ? 'CRITICAL' : 'WARNING'})`).join('; ')}`).join('\n');
-    const answer = await askGemini('alert',
+    const fromAi = await askGemini('alert',
       `The software detected these lasting problems:\n${list}\nReturn exactly one report for each tank listed here, and none for other tanks.`);
     // keep the built-in steps for any tank the AI left out
-    const reports = builtIn.map(b => answer.reports.find(r => r.tank === b.tank) || b);
+    const reports = builtIn.map(b => fromAi.find(r => r.tank === b.tank) || b);
     updateEntry(entry, reports.some(r => r.cause) ? { status:'ai', reports } : { status:'builtin', reason:'badanswer' });
   }catch(e){
     const reason = e.reason || 'offline';
@@ -289,6 +331,115 @@ async function watchTanks(){
   }finally{
     alertInFlight = false;
   }
+}
+
+/* The newest advice for the problems a tank has now: the AI's if it is recent and
+   was about all of them (at this level or worse), otherwise the built-in steps. */
+function adviceNow(tankId){
+  const problems = currentProblems(tankId);
+  const measured = FishExpert.builtInReport(tankId, problems);
+  const latest = aiLog.find(e => e.kind === 'alert' && e.covers && e.covers[tankId]);
+  const fits = latest && Date.now() - latest.ts < AI_SETTINGS.repeatMs && problems.every(p =>
+    latest.covers[tankId].some(c => c === `${p.key}:${p.dir}:${p.sev}` || c === `${p.key}:${p.dir}:crit`));
+  const advice = (fits && latest.reports.find(r => r.tank === tankId)) || measured;
+  // the numbers and the level always come from the live readings
+  return Object.assign({}, advice, { problem: measured.problem, level: measured.level });
+}
+
+/* ---------------- danger pop-up (every page) ---------------- */
+const dangers = {};   // tankId -> { keys, ts, seen, report, cleared }
+function updateDangers(now){
+  tanks.filter(t => liveTanks.has(t.id)).forEach(({ id }) => {
+    const critical = currentProblems(id).filter(p => p.sev === 'crit');
+    const keys = critical.filter(p => hasLasted(id, p, now)).map(p => `${p.key}:${p.dir}`);
+    const d = dangers[id];
+    if(keys.length && (!d || keys.some(k => !d.keys.includes(k)) || (d.seen && now - d.ts >= AI_SETTINGS.repeatMs))){
+      dangers[id] = { keys: [...new Set([...(d ? d.keys : []), ...keys])], ts: now, seen: false };
+    }else if(d && d.seen && !critical.length){
+      delete dangers[id];   // over: the next danger shows again
+    }
+    const open = dangers[id];
+    if(!open || open.seen) return;
+    open.cleared = !critical.length;
+    if(critical.length) open.report = adviceNow(id);
+  });
+  renderDanger();
+}
+let dangerHtml = '';
+function renderDanger(){
+  const open = Object.values(dangers).filter(d => !d.seen);
+  const html = open.map(d => (d.cleared ? `<p class="danger-cleared">${txt('ai.dangerCleared')}</p>` : '') + reportHtml(d.report, 'alert')).join('');
+  if(html === dangerHtml) return;
+  dangerHtml = html;
+  document.getElementById('dangerBody').innerHTML = html;
+  document.getElementById('dangerBox').hidden = !html;
+}
+
+/* ---------------- advice for every tank, every 30 minutes ---------------- */
+/* { ts, status:'pending'|'ai'|'builtin', reason, reports, aiTs, aiReadings } */
+let tankAdvice = aiLoad('advice', null);
+if(tankAdvice?.status === 'pending') Object.assign(tankAdvice, { status:'builtin', reason:'offline' });
+let adviceInFlight = false, adviceNotBefore = 0;
+
+function builtInAdviceFor(tankIds){
+  return tankIds.slice().sort().map(id => FishExpert.builtInAdvice(id, currentProblems(id), FARM_PROFILE));
+}
+/* A new level, or a move of a quarter of the safe range, is worth an AI request. */
+function changedEnough(before, after){
+  return Object.keys(WaterQuality.LIMITS).some(key => {
+    const l = WaterQuality.LIMITS[key], a = WaterQuality.judged(key, before), b = WaterQuality.judged(key, after);
+    return WaterQuality.severity(key, before) !== WaterQuality.severity(key, after)
+      || (a !== null && b !== null && Math.abs(a - b) >= (l.safeMax - l.safeMin) / 4);
+  });
+}
+function adviceDeservesAi(tankIds, now){
+  if(aiLeft('advice') <= 0 || aiSentLastMinute() >= AI_SETTINGS.perMinute - 1) return false;
+  const last = tankAdvice;
+  if(!last || !last.aiTs) return true;
+  return now - last.aiTs >= AI_SETTINGS.adviceAiEveryMs
+    && tankIds.some(id => !last.aiReadings[id] || changedEnough(last.aiReadings[id], readingsByTank[id]));
+}
+function setAdvice(changes){
+  tankAdvice = Object.assign({}, tankAdvice, changes);
+  aiSave('advice', tankAdvice);
+  renderAiPanels();
+}
+
+async function adviseTanks(now){
+  if(adviceInFlight || !liveTanks.size || now < adviceNotBefore) return;
+  if(tankAdvice && now - tankAdvice.ts < AI_SETTINGS.adviceEveryMs) return;
+  adviceInFlight = true;
+  try{
+    // never advise on old numbers: the device must send its readings again first
+    AquaLink.send({ type:'requestState' });
+    await new Promise(done => setTimeout(done, AI_SETTINGS.deviceReplyMs));
+    const ids = tanks.map(t => t.id).filter(id => lastReadingAt[id] >= now);
+    if(!ids.length){ adviceNotBefore = now + 60 * 1000; return; }
+
+    const builtIn = builtInAdviceFor(ids), useAi = adviceDeservesAi(ids, now);
+    setAdvice({ ts: now, status: useAi ? 'pending' : 'builtin', reason: null, reports: builtIn });
+    if(!useAi) return;
+    setAdvice({ aiTs: now, aiReadings: Object.fromEntries(ids.map(id => [id, readingsByTank[id]])) });
+    try{
+      const fromAi = await askGemini('advice',
+        `Write the regular 30-minute advice: exactly one report for each of these tanks: ${ids.join(', ')}. Say plainly if a tank is fine. Give 1 to 3 actions, including feeding. Feeding happens only at the planned meals, so never suggest an extra meal.`);
+      const reports = builtIn.map(b => fromAi.find(r => r.tank === b.tank) || b);
+      setAdvice(reports.some(r => r.cause) ? { status:'ai', reports } : { status:'builtin', reason:'badanswer' });
+    }catch(e){
+      setAdvice({ status:'builtin', reason: e.reason || 'offline' });
+    }
+  }finally{
+    adviceInFlight = false;
+  }
+}
+
+function watchTanks(){
+  const now = Date.now();
+  liveTanks.forEach(id => trackProblems(id, now));
+  updateDangers(now);
+  renderDashSuggestions();
+  reportProblems(now);
+  adviseTanks(now);
 }
 
 /* ---------------- rendering ---------------- */
@@ -303,12 +454,12 @@ function aiTankName(id){
 }
 
 function reportHtml(r, kind){
-  const isAnswer = kind !== 'alert' && r.cause;
+  const isAlert = kind === 'alert';
   return `<div class="ai-report ${r.level}">
     <div class="ai-report-head"><b>${aiTankName(r.tank)}</b><span class="ai-level ${r.level}">${txt('ai.level.' + r.level)}</span></div>
     <dl>
-      <dt>${txt(isAnswer ? 'ai.answer' : 'ai.problem')}</dt><dd>${aiText(r.problem)}</dd>
-      ${r.cause ? `<dt>${txt(isAnswer ? 'ai.reason' : 'ai.cause')}</dt><dd>${aiText(r.cause)}</dd>` : ''}
+      <dt>${txt(isAlert ? 'ai.problem' : 'ai.status')}</dt><dd>${aiText(r.problem)}</dd>
+      ${r.cause ? `<dt>${txt(isAlert ? 'ai.cause' : 'ai.reason')}</dt><dd>${aiText(r.cause)}</dd>` : ''}
       ${r.actions.length ? `<dt>${txt('ai.actions')}</dt><dd><ol>${r.actions.map(a => `<li>${aiText(a)}</li>`).join('')}</ol></dd>` : ''}
       <dt>${txt('ai.recheck')}</dt><dd>${aiText(r.recheck)}</dd>
     </dl>
@@ -323,10 +474,27 @@ function entryHtml(e){
   if(e.status === 'pending') note = `<div class="ai-loading show"><span class="ai-spinner"></span> ${txt('ai.thinking')}</div>`;
   else if(e.status === 'scope') note = `<p class="ai-note">${txt('ai.outOfScope')}</p>`;
   else if(e.reason && e.status !== 'ai') note = `<p class="ai-note">${txt('ai.err.' + e.reason)}</p>`;
+  if(e.kind === 'question' && e.status === 'error'){
+    note += `<button class="btn-secondary ai-retry" data-retry="${e.id}"${aiBusy ? ' disabled' : ''}>${txt('ai.retry')}</button>`;
+  }
+  const reply = e.answer ? `<p class="ai-reply">${aiText(e.answer)}</p>` : '';
   return `<article class="card ai-entry">
     <div class="ai-entry-head"><h4>${title}</h4>${source ? `<span class="chip">${source}</span>` : ''}<span class="sugg-time">${time}</span></div>
-    ${note}${e.reports.map(r => reportHtml(r, e.kind)).join('')}
+    ${note}${reply}${e.reports.map(r => reportHtml(r, e.kind)).join('')}
   </article>`;
+}
+
+function adviceHtml(){
+  const a = tankAdvice;
+  if(!a) return `<p class="ai-note">${txt('ai.noDevice')}</p>`;
+  const clock = ts => new Date(ts).toLocaleTimeString(currentLang === 'ar' ? 'ar-u-nu-latn' : 'en-GB', { hour:'2-digit', minute:'2-digit' });
+  const times = txt('ai.adviceTimes').replace('{time}', clock(a.ts)).replace('{next}', clock(a.ts + AI_SETTINGS.adviceEveryMs));
+  const note = a.status === 'pending' ? `<div class="ai-loading show"><span class="ai-spinner"></span> ${txt('ai.thinking')}</div>`
+    : a.reason ? `<p class="ai-note">${txt('ai.err.' + a.reason)}</p>` : '';
+  return `<div class="card ai-entry">
+    <div class="ai-entry-head"><span class="chip">${txt(a.status === 'ai' ? 'ai.source.ai' : 'ai.source.builtin')}</span><span class="sugg-time">${times}</span></div>
+    ${note}<div class="ai-advice-grid">${a.reports.map(r => reportHtml(r, 'advice')).join('')}</div>
+  </div>`;
 }
 
 let aiNoticeKey = '';
@@ -337,23 +505,20 @@ function showAiNotice(key){
   el.hidden = !key;
 }
 
-/* Dashboard panel: tanks that have a problem right now, with the newest advice for each. */
+/* Dashboard panel: every tank, with the first thing to do. */
 let dashSuggestionsHtml = null;
 function renderDashSuggestions(){
-  const live = tanks.filter(t => liveTanks.has(t.id));
-  const rows = live.filter(t => currentProblems(t.id).length).map(t => {
-    const problems = currentProblems(t.id);
-    const measured = FishExpert.builtInReport(t.id, problems);
-    // use the AI's advice only if it is recent and was about every problem the tank has now
-    const latest = aiLog.find(e => e.kind === 'alert' && e.covers && e.covers[t.id]);
-    const stillFits = latest && Date.now() - latest.ts < AI_SETTINGS.repeatMs
-      && problems.every(p => latest.covers[t.id].includes(`${p.key}:${p.dir}`));
-    const advice = (stillFits && latest.reports.find(r => r.tank === t.id)) || measured;
-    return `<div class="sugg-row"><span class="ai-level ${measured.level}">${txt('ai.level.' + measured.level)}</span>
-      <div><p class="row-title">${aiTankName(t.id)}: ${aiText(measured.problem)}</p>
-      ${advice.actions[0] ? `<p class="row-sub">${txt('ai.firstStep')}: ${aiText(advice.actions[0])}</p>` : ''}</div></div>`;
+  const row = (r, title, step) => `<div class="sugg-row"><span class="ai-level ${r}">${txt('ai.level.' + r)}</span>
+      <div><p class="row-title">${title}</p>${step ? `<p class="row-sub">${txt('ai.firstStep')}: ${aiText(step)}</p>` : ''}</div></div>`;
+  const rows = tanks.filter(t => liveTanks.has(t.id)).map(t => {
+    if(currentProblems(t.id).length){
+      const advice = adviceNow(t.id);
+      return row(advice.level, `${aiTankName(t.id)}: ${aiText(advice.problem)}`, advice.actions[0]);
+    }
+    const routine = tankAdvice?.reports.find(r => r.tank === t.id && r.level === 'safe');
+    return row('safe', `${aiTankName(t.id)}: ${txt('ai.tankSafe')}`, routine?.actions[0]);
   });
-  const html = rows.join('') || `<p class="row-sub">${txt(live.length ? 'ai.noProblems' : 'ai.noDevice')}</p>`;
+  const html = rows.join('') || `<p class="row-sub">${txt('ai.noDevice')}</p>`;
   if(html === dashSuggestionsHtml) return;
   dashSuggestionsHtml = html;
   document.getElementById('dashSugg').innerHTML = html;
@@ -362,13 +527,14 @@ function renderDashSuggestions(){
 function renderAiPanels(){
   const count = kind => `${aiUsage()[kind]}/${AI_SETTINGS.dailyLimit[kind]}`;
   document.getElementById('aiUsage').textContent =
-    `${txt('ai.usedToday')} ${txt('ai.use.alert')} ${count('alert')} · ${txt('ai.use.question')} ${count('question')} · ${txt('ai.use.summary')} ${count('summary')}`;
+    `${txt('ai.usedToday')} ${txt('ai.use.alert')} ${count('alert')} · ${txt('ai.use.question')} ${count('question')} · ${txt('ai.use.advice')} ${count('advice')} · ${txt('ai.use.summary')} ${count('summary')}`;
   document.getElementById('aiQuestion').placeholder = txt('ai.placeholder');
   document.getElementById('aiAskBtn').disabled = aiBusy;
-  document.querySelectorAll('.ai-quick-chip').forEach(b => { b.disabled = aiBusy; });
   document.getElementById('aiSummaryBtn').disabled = aiBusy || aiLeft('summary') <= 0 || !liveTanks.size;
+  document.getElementById('aiAdvice').innerHTML = adviceHtml();
   document.getElementById('aiLog').innerHTML = aiLog.map(entryHtml).join('') || `<p class="ai-note">${txt('ai.empty')}</p>`;
   showAiNotice(aiNoticeKey);
+  renderDanger();
   renderDashSuggestions();
 }
 
@@ -382,7 +548,15 @@ document.getElementById('aiAskBtn').addEventListener('click', () => {
 document.getElementById('aiQuestion').addEventListener('keydown', e => {
   if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); document.getElementById('aiAskBtn').click(); }
 });
-document.querySelectorAll('.ai-quick-chip').forEach(btn => btn.addEventListener('click', () => askQuestion(btn.dataset.prompt, btn.textContent.trim())));
+document.getElementById('aiLog').addEventListener('click', e => {
+  const button = e.target.closest('[data-retry]');
+  const entry = button && aiLog.find(x => x.id === button.dataset.retry);
+  if(entry) askQuestion(entry.question, entry);
+});
+document.getElementById('dangerOk').addEventListener('click', () => {
+  Object.values(dangers).forEach(d => { d.seen = true; });
+  renderDanger();
+});
 document.getElementById('aiSummaryBtn').addEventListener('click', askSummary);
 
 renderAiPanels();
