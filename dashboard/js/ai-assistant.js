@@ -28,7 +28,7 @@ const AI_SETTINGS = {
   deviceReplyMs: 2 * 1000,                           // how long the device has to confirm its readings
   timeoutMs: 90 * 1000,
   trendMs: 10 * 60 * 1000,
-  logSize: 20,
+  logSize: 100,
 };
 
 /* ---------------- small storage helpers ---------------- */
@@ -57,8 +57,8 @@ function aiCountRequest(kind){
 }
 
 /* ---------------- what the AI is told ---------------- */
-function currentProblems(tankId){
-  const readings = readingsByTank[tankId] || {};
+function currentProblems(tankId){ return problemsIn(readingsByTank[tankId] || {}); }
+function problemsIn(readings){
   return Object.keys(WaterQuality.LIMITS).map(key => {
     const sev = WaterQuality.severity(key, readings);
     if(sev !== 'warn' && sev !== 'crit') return null;
@@ -199,7 +199,8 @@ function safestLevel(tankId, level){
 
 /* ---------------- answers shown on screen ---------------- */
 /* entry: { id, ts, kind, question, status:'pending'|'ai'|'builtin'|'error'|'scope', reason,
-            answer (questions), reports (everything else) } */
+            answer (questions), reports (everything else), filed: moved to Reports by the Clear button }
+   Alert entries only hold the AI's steps for adviceNow(); alerts.js keeps the alerts themselves. */
 let aiLog = aiLoad('log', [])
   .filter(e => e.kind !== 'question' || !e.reports.length)   // questions saved in the old report format
   .map(e => e.status === 'pending'
@@ -207,8 +208,7 @@ let aiLog = aiLoad('log', [])
 
 function addEntry(entry){
   const full = Object.assign({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), ts: Date.now(), status:'pending', reports:[] }, entry);
-  aiLog.unshift(full);
-  aiLog.length = Math.min(aiLog.length, AI_SETTINGS.logSize);
+  aiLog = [full, ...aiLog.filter(e => e.kind !== 'alert' || Date.now() - e.ts < AI_SETTINGS.repeatMs)].slice(0, AI_SETTINGS.logSize);
   aiSave('log', aiLog);
   renderAiPanels();
   return full;
@@ -336,13 +336,20 @@ async function reportProblems(now){
 
 /* The newest advice for the problems a tank has now: the AI's if it is recent and
    was about all of them (at this level or worse), otherwise the built-in steps. */
+function regularAiAdvice(tankId, problems){
+  const a = tankAdvice, before = a?.aiReadings?.[tankId];
+  if(a?.status !== 'ai' || !before || !problems.length || Date.now() - a.ts > 2 * AI_SETTINGS.adviceEveryMs) return null;
+  const known = problemsIn(before);
+  if(!problems.every(p => known.some(k => k.key === p.key && k.dir === p.dir && k.sev === p.sev))) return null;
+  return a.reports.find(r => r.tank === tankId && r.cause) || null;
+}
 function adviceNow(tankId){
   const problems = currentProblems(tankId);
   const measured = FishExpert.builtInReport(tankId, problems);
   const latest = aiLog.find(e => e.kind === 'alert' && e.covers && e.covers[tankId]);
   const fits = latest && Date.now() - latest.ts < AI_SETTINGS.repeatMs && problems.every(p =>
     latest.covers[tankId].some(c => c === `${p.key}:${p.dir}:${p.sev}` || c === `${p.key}:${p.dir}:crit`));
-  const advice = (fits && latest.reports.find(r => r.tank === tankId)) || measured;
+  const advice = (fits && latest.reports.find(r => r.tank === tankId)) || regularAiAdvice(tankId, problems) || measured;
   // the numbers and the level always come from the live readings
   return Object.assign({}, advice, { problem: measured.problem, level: measured.level });
 }
@@ -373,7 +380,7 @@ function renderDanger(){
   if(html === dangerHtml) return;
   dangerHtml = html;
   document.getElementById('dangerBody').innerHTML = html;
-  if(html && moreMenu.open) moreMenu.close();   // an open menu would cover the danger box
+  if(html) document.querySelectorAll('dialog[open]').forEach(d => d.close());   // an open menu would cover the danger box
   document.getElementById('dangerBox').hidden = !html;
 }
 
@@ -455,48 +462,67 @@ function aiTankName(id){
   return id === 0 ? txt('ai.wholeFarm') : (currentLang === 'ar' ? TANK_NAME_BY_ID_AR : TANK_NAME_BY_ID)[id];
 }
 
-function reportHtml(r, kind){
-  const isAlert = kind === 'alert';
-  return `<div class="ai-report ${r.level}">
-    <div class="ai-report-head"><b>${aiTankName(r.tank)}</b><span class="ai-level ${r.level}">${txt('ai.level.' + r.level)}</span></div>
-    <dl>
-      <dt>${txt(isAlert ? 'ai.problem' : 'ai.status')}</dt><dd>${aiText(r.problem)}</dd>
-      ${r.cause ? `<dt>${txt(isAlert ? 'ai.cause' : 'ai.reason')}</dt><dd>${aiText(r.cause)}</dd>` : ''}
-      ${r.actions.length ? `<dt>${txt('ai.actions')}</dt><dd><ol>${r.actions.map(a => `<li>${aiText(a)}</li>`).join('')}</ol></dd>` : ''}
-      <dt>${txt('ai.recheck')}</dt><dd>${aiText(r.recheck)}</dd>
-    </dl>
-  </div>`;
+/* Only the AI gives a cause, so a cause also means the AI wrote the report. */
+function reportBody(r, kind){
+  return `<p class="report-problem">${aiText(r.problem)}</p>
+    ${r.cause ? `<p class="report-cause"><b>${txt(kind === 'alert' ? 'ai.cause' : 'ai.reason')}:</b> ${aiText(r.cause)}</p>` : ''}
+    ${r.actions.length ? `<ol class="report-steps">${r.actions.map(a => `<li>${aiText(a)}</li>`).join('')}</ol>` : ''}
+    <p class="report-recheck">${r.cause ? `<b>${txt('ai.recheck')}:</b> ` : ''}${aiText(r.recheck)}</p>`;
 }
+function aiMark(r){ return r.cause ? `<span class="chip">${txt('ai.source.ai')}</span>` : ''; }
+function reportHead(r){
+  return `<div class="ai-report-head"><b>${aiTankName(r.tank)}</b><span class="ai-level ${r.level}">${txt('ai.level.' + r.level)}</span>${aiMark(r)}</div>`;
+}
+function reportHtml(r, kind){ return `<div class="ai-report ${r.level}">${reportHead(r)}${reportBody(r, kind)}</div>`; }
 
-function entryHtml(e){
-  const time = new Date(e.ts).toLocaleString(currentLang === 'ar' ? 'ar-u-nu-latn' : 'en-GB', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
-  const title = e.kind === 'question' ? escapeHtml(e.question) : txt(e.kind === 'alert' ? 'ai.kind.alert' : 'ai.kind.summary');
-  const source = e.status === 'ai' ? txt('ai.source.ai') : e.reports.length ? txt('ai.source.builtin') : '';
+function entryTitle(e){ return e.kind === 'question' ? escapeHtml(e.question) : txt('ai.kind.summary'); }
+function entryBody(e){
   let note = '';
-  if(e.status === 'pending') note = `<div class="ai-loading show"><span class="ai-spinner"></span> ${txt('ai.thinking')}</div>`;
+  if(e.status === 'pending') note = `<div class="ai-loading"><span class="ai-spinner"></span> ${txt('ai.thinking')}</div>`;
   else if(e.status === 'scope') note = `<p class="ai-note">${txt('ai.outOfScope')}</p>`;
   else if(e.reason && e.status !== 'ai') note = `<p class="ai-note">${txt('ai.err.' + e.reason)}</p>`;
-  if(e.kind === 'question' && e.status === 'error'){
-    note += `<button class="btn-secondary ai-retry" data-retry="${e.id}"${aiBusy ? ' disabled' : ''}>${txt('ai.retry')}</button>`;
-  }
-  const reply = e.answer ? `<p class="ai-reply">${aiText(e.answer)}</p>` : '';
-  return `<article class="card ai-entry">
-    <div class="ai-entry-head"><h4>${title}</h4>${source ? `<span class="chip">${source}</span>` : ''}<span class="sugg-time">${time}</span></div>
-    ${note}${reply}${e.reports.map(r => reportHtml(r, e.kind)).join('')}
-  </article>`;
+  return note + (e.answer ? `<p class="ai-reply">${aiText(e.answer)}</p>` : '') + (e.reports.length ? `<div class="report-grid">${e.reports.map(r => reportHtml(r, e.kind)).join('')}</div>` : '');
+}
+function entryHtml(e){
+  const retry = e.kind === 'question' && e.status === 'error'
+    ? `<button class="btn-secondary ai-retry" data-retry="${e.id}"${aiBusy ? ' disabled' : ''}>${txt('ai.retry')}</button>` : '';
+  return `<article class="card ai-entry"><div class="ai-entry-head"><h3>${entryTitle(e)}</h3><span class="entry-time">${clockTime(e.ts)}</span></div>${entryBody(e)}${retry}</article>`;
 }
 
-function adviceHtml(){
+/* Advice for each tank: problems are open, a safe tank is one line that opens when pressed.
+   Each tank keeps its own element, so an open line stays open. */
+const adviceCards = tanks.map(t => {
+  const el = document.createElement('div');
+  document.getElementById('aiAdvice').append(el);
+  return { id: t.id, el, html: null };
+});
+function adviceCardHtml(t){
+  const line = more => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TILE_ICONS[t.level]}</svg>
+    <b>${aiTankName(t.id)}</b><span>${t.problem}${more}</span>`;
+  if(t.level === 'offline') return `<div class="advice-line">${line(' ' + t.step)}</div>`;
+  if(t.level !== 'safe'){
+    const r = adviceNow(t.id);
+    return reportHead(r) + reportBody(r, 'alert');
+  }
+  const r = tankAdvice?.reports.find(x => x.tank === t.id && x.level === 'safe') || FishExpert.builtInAdvice(t.id, [], FARM_PROFILE);
+  return `<details><summary class="advice-line">${line('')}${aiMark(r)}${CHEVRON}</summary><div class="advice-more">${reportBody(r, 'advice')}</div></details>`;
+}
+function renderAdvice(summaries){
+  const box = document.getElementById('aiAdvice');
+  summaries.forEach((t, i) => {
+    const card = adviceCards.find(c => c.id === t.id), html = adviceCardHtml(t);
+    card.el.className = `card advice-card ${t.level}`;
+    card.el.style.order = i;
+    if(html === card.html) return;
+    const wasOpen = card.el.querySelector('details')?.open, hadFocus = card.el.contains(document.activeElement);
+    card.el.innerHTML = card.html = html;
+    const details = card.el.querySelector('details');
+    if(details && wasOpen) details.open = true;
+    if(hadFocus) card.el.querySelector('summary')?.focus({ preventScroll:true });
+  });
   const a = tankAdvice;
-  if(!a) return `<p class="ai-note">${txt('ai.noDevice')}</p>`;
-  const clock = ts => new Date(ts).toLocaleTimeString(currentLang === 'ar' ? 'ar-u-nu-latn' : 'en-GB', { hour:'2-digit', minute:'2-digit' });
-  const times = txt('ai.adviceTimes').replace('{time}', clock(a.ts)).replace('{next}', clock(a.ts + AI_SETTINGS.adviceEveryMs));
-  const note = a.status === 'pending' ? `<div class="ai-loading show"><span class="ai-spinner"></span> ${txt('ai.thinking')}</div>`
-    : a.reason ? `<p class="ai-note">${txt('ai.err.' + a.reason)}</p>` : '';
-  return `<div class="card ai-entry">
-    <div class="ai-entry-head"><span class="chip">${txt(a.status === 'ai' ? 'ai.source.ai' : 'ai.source.builtin')}</span><span class="sugg-time">${times}</span></div>
-    ${note}<div class="ai-advice-grid">${a.reports.map(r => reportHtml(r, 'advice')).join('')}</div>
-  </div>`;
+  document.getElementById('aiAdviceNote').textContent = !a || !liveTanks.size ? ''
+    : a.status === 'pending' ? txt('ai.thinking') : txt('ai.nextAdvice').replace('{next}', clockTime(a.ts + AI_SETTINGS.adviceEveryMs));
 }
 
 let aiNoticeKey = '';
@@ -518,8 +544,8 @@ function tankSummary(id){
   const problems = FishExpert.byUrgency(currentProblems(id));
   const wasCritical = problems[0]?.sev === 'crit';
   if(!liveTanks.has(id)){
-    const last = lastReadingAt[id];
-    const since = last === undefined ? txt('dash.noDataYet') : txt('dash.noDataSince').replace('{time}', clockTime(last));
+    const last = lastSeen(id);
+    const since = last === undefined ? txt('dash.noDataYet') : txt('dash.noDataSince').replace('{time}', whenText(last));
     return { id, level:'offline', rank: wasCritical ? 0 : 2, step: txt('dash.offlineStep'),
       problem: since + (wasCritical ? ' ' + txt('dash.lastWasCritical') : '') };
   }
@@ -560,6 +586,8 @@ function renderTankOverview(){
     if(box.contains(focused)) focused.focus({ preventScroll:true });
   }
 
+  renderAdvice(sorted.map(tile => tile.now));
+
   // all the steps for the chosen tank, or the regular advice when it is fine
   const live = liveTanks.has(selectedTankId), inTrouble = live && currentProblems(selectedTankId).length > 0;
   const regular = live && tankAdvice?.reports.find(r => r.tank === selectedTankId && r.level === 'safe');
@@ -571,17 +599,18 @@ function renderTankOverview(){
 }
 
 function renderAiPanels(){
-  const count = kind => `${aiUsage()[kind]}/${AI_SETTINGS.dailyLimit[kind]}`;
-  document.getElementById('aiUsage').textContent =
-    `${txt('ai.usedToday')} ${txt('ai.use.alert')} ${count('alert')} · ${txt('ai.use.question')} ${count('question')} · ${txt('ai.use.advice')} ${count('advice')} · ${txt('ai.use.summary')} ${count('summary')}`;
+  document.getElementById('aiUsage').textContent = txt('ai.left').replace('{n}', aiLeft('question')) + (aiLeft('summary') ? '' : ' ' + txt('ai.summaryUsed'));
   document.getElementById('aiQuestion').placeholder = txt('ai.placeholder');
   document.getElementById('aiAskBtn').disabled = aiBusy;
   document.getElementById('aiSummaryBtn').disabled = aiBusy || aiLeft('summary') <= 0 || !liveTanks.size;
-  document.getElementById('aiAdvice').innerHTML = adviceHtml();
-  document.getElementById('aiLog').innerHTML = aiLog.map(entryHtml).join('') || `<p class="ai-note">${txt('ai.empty')}</p>`;
+  const fresh = aiLog.filter(e => e.kind !== 'alert' && !isFiled(e));
+  const answers = fresh.map(entryHtml).join('') || `<p class="card empty-note">${txt('ai.empty')}</p>`, box = document.getElementById('aiLog');
+  if(box.drawn !== answers) box.innerHTML = box.drawn = answers;
+  document.getElementById('aiClearBtn').hidden = !fresh.some(e => e.status !== 'pending');
   showAiNotice(aiNoticeKey);
   renderDanger();
   renderTankOverview();
+  renderReports();
 }
 
 /* ---------------- wiring ---------------- */
@@ -607,6 +636,13 @@ document.getElementById('aiLog').addEventListener('click', e => {
   const button = e.target.closest('[data-retry]');
   const entry = button && aiLog.find(x => x.id === button.dataset.retry);
   if(entry) askQuestion(entry.question, entry);
+});
+/* Clearing deletes nothing: the answers move to Reports. */
+document.getElementById('aiClearBtn').addEventListener('click', () => {
+  aiLog.filter(e => e.kind !== 'alert' && e.status !== 'pending').forEach(e => { e.filed = true; });
+  aiSave('log', aiLog);
+  renderAiPanels();
+  document.getElementById('aiQuestion').focus({ preventScroll:true });   // the pressed button is gone
 });
 document.getElementById('dangerOk').addEventListener('click', () => {
   Object.values(dangers).forEach(d => { d.seen = true; });

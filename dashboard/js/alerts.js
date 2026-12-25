@@ -86,23 +86,36 @@ function alertTitle(a){
   return `${aiTankName(a.tank)}: ${txt('alerts.' + a.dir).replace('{name}', name)}`;
 }
 
-const openAlerts = new Set();   // ids of the alerts showing their steps
-let alertsHtml = null;
-function alertHtml(a){
-  const sev = a.end ? a.topSev : a.sev, isOpen = openAlerts.has(a.id);
-  return `<article class="alert-item ${sev} ${a.end ? 'done' : ''}">
-    <button class="alert-head" data-alert="${a.id}" aria-expanded="${isOpen}">
-      <span class="row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${a.cut ? TILE_ICONS.offline : a.end ? TILE_ICONS.safe : TILE_ICONS[sev]}</svg></span>
-      <span class="body">
-        <span class="row-title">${alertTitle(a)}</span>
-        <span class="row-sub">${alertTimes(a)}</span>
-        <span class="row-sub">${txt('alerts.worst.' + a.dir)}: <span dir="ltr">${alertValue(a.key, a.worst)}</span></span>
-      </span>
-      <span class="alert-tags"><span class="ai-level ${sev}">${txt('ai.level.' + sev)}</span>${a.end ? `<span class="ai-level">${txt(a.cut ? 'alerts.unknownEnd' : 'alerts.resolved')}</span>` : ''}</span>
-      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+/* One line that opens when pressed. Used by the Alerts and Reports pages. */
+const openRows = new Set();   // ids of the open lines
+function rowHtml({ id, cls, icon, title, lines, tags }, body){
+  const isOpen = openRows.has(id);
+  return `<article class="alert-item ${cls}">
+    <button class="alert-head" data-row="${id}" aria-expanded="${isOpen}">
+      <span class="row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg></span>
+      <span class="body"><span class="row-title">${title}</span>${lines.map(l => `<span class="row-sub">${l}</span>`).join('')}</span>
+      ${tags ? `<span class="alert-tags">${tags}</span>` : ''}
+      ${CHEVRON}
     </button>
-    ${isOpen ? `<div class="alert-steps" data-steps="${a.id}"></div>` : ''}
+    ${isOpen ? `<div class="alert-steps" data-steps="${id}">${body}</div>` : ''}
   </article>`;
+}
+const CHEVRON = '<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+/* Draws only real changes, and keeps the keyboard focus on the same line. */
+function drawRows(box, html){
+  if(box.drawn === html) return;
+  const focused = box.contains(document.activeElement) && document.activeElement.dataset.row;
+  box.innerHTML = box.drawn = html;
+  if(focused) box.querySelector(`[data-row="${focused}"]`)?.focus({ preventScroll:true });
+}
+function alertRow(a, body){
+  const sev = a.end ? a.topSev : a.sev;
+  return rowHtml({
+    id: a.id, cls: `${sev} ${a.end ? 'done' : ''}`, icon: a.cut ? TILE_ICONS.offline : a.end ? TILE_ICONS.safe : TILE_ICONS[sev],
+    title: alertTitle(a),
+    lines: [alertTimes(a), `${txt('alerts.worst.' + a.dir)}: <span dir="ltr">${alertValue(a.key, a.worst)}</span>`],
+    tags: `<span class="ai-level ${sev}">${txt('ai.level.' + sev)}</span>${a.cut ? `<span class="ai-level">${txt('alerts.unknownEnd')}</span>` : ''}`,
+  }, body);
 }
 /* An active alert shows the same steps as the main page; an old one shows the usual steps. */
 function alertStepsHtml(a){
@@ -112,25 +125,15 @@ function alertStepsHtml(a){
     <h3>${txt(a.end ? 'alerts.nextTime' : 'ai.actions')}</h3><ol>${usual.actions.map(s => `<li>${aiText(s)}</li>`).join('')}</ol>`;
 }
 
+/* Problems that go on now. A finished one moves to Reports. */
 function renderAlertsPage(){
   const active = alerts.filter(a => !a.end);
   document.querySelectorAll('.nav-badge').forEach(b => { b.textContent = active.length; b.hidden = !active.length; });
   document.querySelector('.icon-btn .ping').hidden = !active.length;
-  document.querySelector('#alertSeg [data-filter="all"] .count').textContent = alerts.length;
-  document.querySelector('#alertSeg [data-filter="active"] .count').textContent = active.length;
   // ai-assistant.js draws the page again when it has loaded
   if(typeof adviceNow !== 'function' || !document.getElementById('page-alerts').classList.contains('active')) return;
-
-  const filter = document.querySelector('#alertSeg button.active').dataset.filter;
-  const done = alerts.filter(a => a.end);
-  const list = (filter === 'active' ? active : filter === 'resolved' ? done : active.concat(done));
   const box = document.getElementById('alertsList');
-  const html = list.map(alertHtml).join('') || `<p class="empty-note">${txt(filter === 'active' ? 'alerts.noneActive' : 'alerts.none')}</p>`;
-  if(html !== alertsHtml){
-    const focused = box.contains(document.activeElement) && document.activeElement.dataset.alert;
-    box.innerHTML = alertsHtml = html;
-    if(focused) box.querySelector(`[data-alert="${focused}"]`)?.focus({ preventScroll:true });
-  }
+  drawRows(box, active.map(a => alertRow(a, '')).join('') || `<p class="empty-note">${txt('alerts.none')}</p>`);
   // the steps hold live numbers, so they are refreshed without redrawing the list
   box.querySelectorAll('[data-steps]').forEach(el => {
     const steps = alertStepsHtml(alerts.find(a => a.id === el.dataset.steps));
@@ -138,15 +141,10 @@ function renderAlertsPage(){
   });
 }
 
-document.getElementById('alertsList').addEventListener('click', e => {
-  const id = e.target.closest('[data-alert]')?.dataset.alert;
+['alertsList', 'reportsList'].forEach(list => document.getElementById(list).addEventListener('click', e => {
+  const id = e.target.closest('[data-row]')?.dataset.row;
   if(!id) return;
-  if(!openAlerts.delete(id)) openAlerts.add(id);
+  if(!openRows.delete(id)) openRows.add(id);
   renderAlertsPage();
-});
-document.getElementById('alertSeg').addEventListener('click', e => {
-  const btn = e.target.closest('button');
-  if(!btn) return;
-  document.querySelectorAll('#alertSeg button').forEach(b => b.classList.toggle('active', b === btn));
-  renderAlertsPage();
-});
+  renderReports();
+}));

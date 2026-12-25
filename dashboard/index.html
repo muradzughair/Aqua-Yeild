@@ -8,6 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
+<script>
+  // before the first paint, so a closed sidebar does not jump
+  try{ if(localStorage.getItem('__aquayield_sidebar__') === 'closed') document.documentElement.classList.add('sidebar-closed'); }catch(e){}
+</script>
 </head>
 <body>
 <div class="app">
@@ -19,6 +23,9 @@
         <img src="img/logo.svg" alt="AquaYield logo">
       </div>
       <span class="brand-name">AquaYield</span>
+      <button class="icon-btn sidebar-toggle" id="sidebarToggle" aria-controls="navList">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg>
+      </button>
     </div>
 
     <nav class="nav" id="navList">
@@ -35,14 +42,6 @@
         <span data-i18n="nav.alerts">Alerts</span>
         <span class="nav-badge">3</span>
       </button>
-      <button class="nav-item" data-page="history">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 15l4-5 3 3 6-7"/></svg>
-        <span data-i18n="nav.history">History &amp; Trends</span>
-      </button>
-      <button class="nav-item" data-page="device">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg>
-        <span data-i18n="nav.device">Device Status</span>
-      </button>
       <button class="nav-item" data-page="tanks">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
         <span data-i18n="nav.tanks">Tanks</span>
@@ -52,25 +51,19 @@
         <span data-i18n="nav.reports">Reports</span>
       </button>
       <div class="nav-divider"></div>
+      <button class="nav-item" data-page="device">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg>
+        <span data-i18n="nav.device">Device Status</span>
+      </button>
       <button class="nav-item" data-page="settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.5 1z"/></svg>
         <span data-i18n="nav.settings">Settings</span>
       </button>
       <button class="nav-item" data-page="help">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4"/><path d="M12 17h.01"/></svg>
-        <span data-i18n="nav.help">Help &amp; Support</span>
+        <span data-i18n="nav.help">Help</span>
       </button>
     </nav>
-
-    <div class="sidebar-foot">
-      <div class="help-card">
-        <div class="icon-circle">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0f9aa4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a4 4 0 0 0 4-4V7a4 4 0 0 0-8 0v4a4 4 0 0 0 4 4Z"/><path d="M19 11a7 7 0 0 1-14 0M12 19v3"/></svg>
-        </div>
-        <p data-i18n="sidebar.helpText">Need help? We're here for you.</p>
-        <button class="btn-outline-sm" data-i18n="sidebar.contactSupport">Contact Support</button>
-      </div>
-    </div>
   </aside>
 
   <!-- ============ MAIN ============ -->
@@ -97,7 +90,7 @@
         <div class="user-chip">
           <div class="avatar">AF</div>
           <span class="name" data-i18n="topbar.userName">Aqua Farmer</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#566074" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
         </div>
       </div>
     </header>
@@ -106,7 +99,7 @@
 
       <!-- ============ DASHBOARD ============ -->
       <section class="page active" id="page-dashboard">
-        <div class="page-head"><h1 data-i18n="dash.title">Dashboard</h1><p data-i18n="dash.subtitle">All your tanks, problems first.</p></div>
+        <div class="page-head"><h1 data-i18n="dash.title">Dashboard</h1></div>
 
         <!-- one tile per tank, problems first (renderTankOverview in ai-assistant.js) -->
         <div class="tank-tiles" id="tankTiles"></div>
@@ -126,195 +119,84 @@
 
       <!-- ============ AI SUGGESTIONS ============ -->
       <section class="page" id="page-ai">
-        <div class="page-head"><h1 data-i18n="nav.ai">AI Suggestions</h1><p data-i18n="ai.subtitle">Barramundi expert for your tanks. It suggests; you decide.</p></div>
+        <div class="page-head"><h1 data-i18n="nav.ai">AI Suggestions</h1></div>
 
-        <div class="card ai-assist-card">
-          <div class="ai-assist-head">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.5.4.6 1 .6 1.6V16h6v-.6c0-.6.1-1.2.6-1.6A6 6 0 0 0 12 3Z"/></svg>
-            <h3 data-i18n="ai.ask">Ask the fish expert</h3>
-            <button class="btn-secondary" id="aiSummaryBtn" data-i18n="ai.summaryBtn">Daily summary</button>
-          </div>
-          <div class="ai-ask-row">
-            <textarea id="aiQuestion" maxlength="1000"></textarea>
+        <div class="card ask-card">
+          <label for="aiQuestion" data-i18n="ai.ask">Ask the fish expert</label>
+          <textarea id="aiQuestion" maxlength="1000"></textarea>
+          <div class="ask-actions">
             <button class="btn-primary" id="aiAskBtn" data-i18n="ai.askBtn">Ask</button>
+            <button class="btn-secondary" id="aiSummaryBtn" data-i18n="ai.summaryBtn">Daily summary</button>
+            <p class="ai-note" id="aiUsage"></p>
           </div>
           <p class="ai-note" id="aiNotice" role="status" hidden></p>
-          <p class="ai-note" id="aiUsage"></p>
         </div>
 
-        <h2 class="section-title" data-i18n="ai.adviceTitle">Advice for each tank</h2>
+        <div class="section-head"><h2 class="section-title" data-i18n="ai.adviceTitle">Advice for each tank</h2><span class="ai-note" id="aiAdviceNote"></span></div>
         <div id="aiAdvice"></div>
 
-        <h2 class="section-title" data-i18n="ai.logTitle">Answers and alerts</h2>
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="ai.logTitle">Answers</h2>
+          <button class="btn-secondary" id="aiClearBtn" data-i18n="ai.clear">Clear</button>
+        </div>
         <div id="aiLog" aria-live="polite"></div>
       </section>
 
       <!-- ============ ALERTS ============ -->
       <section class="page" id="page-alerts">
-        <div class="page-head"><h1 data-i18n="nav.alerts">Alerts</h1><p data-i18n="alerts.subtitle">Every problem the dashboard saw. Press one to see what to do.</p></div>
-        <div class="filter-bar">
-          <div class="seg" id="alertSeg">
-            <button class="active" data-filter="all"><span data-i18n="alerts.all">All</span> <span class="count">3</span></button>
-            <button data-filter="active"><span data-i18n="alerts.active">Active</span> <span class="count">2</span></button>
-            <button data-filter="resolved" data-i18n="alerts.resolved">Resolved</button>
-          </div>
-        </div>
-
+        <div class="page-head"><h1 data-i18n="nav.alerts">Alerts</h1></div>
         <div class="card" id="alertsList"></div>
-      </section>
-
-      <!-- ============ HISTORY & TRENDS ============ -->
-      <section class="page" id="page-history">
-        <div class="page-head"><h1 data-i18n="nav.history">History &amp; Trends</h1><p data-i18n="hist.subtitle">Readings are saved only while this dashboard is open, in this browser, for the last 24 hours.</p></div>
-        <div class="filter-bar">
-          <h2 class="section-title" id="histTank"></h2>
-          <div class="seg" id="histRange">
-            <button data-hours="1" data-i18n="hist.h1">1 hour</button>
-            <button data-hours="6" data-i18n="hist.h6">6 hours</button>
-            <button data-hours="24" data-i18n="hist.h24">24 hours</button>
-          </div>
-        </div>
-        <div class="chart-key" id="histKey">
-          <span><i class="key-line"></i><span data-i18n="hist.reading">Reading</span></span>
-          <span><i class="key-safe"></i><span data-i18n="dash.safe">Safe range</span></span>
-          <span><i class="key-critical"></i><span data-i18n="hist.critical">Critical limit</span></span>
-          <span data-i18n="hist.gap">A gap in the line means no data.</span>
-        </div>
-        <p class="card empty-note" id="histEmpty" data-i18n="hist.empty">No saved readings for this tank yet.</p>
-        <div class="charts-grid" id="histCharts"></div>
-        <details class="card hist-table" id="histTable"><summary data-i18n="hist.table">Show the numbers as a table</summary><div id="histRows"></div></details>
-      </section>
-
-      <!-- ============ DEVICE STATUS ============ -->
-      <section class="page" id="page-device">
-        <div class="page-head"><h1 data-i18n="nav.device">Device Status</h1><p data-i18n="device.subtitle">Power, connectivity, and hardware info for Tank 1's sensor box.</p></div>
-
-        <div class="status-grid">
-          <div class="card status-card">
-            <div class="status-eyebrow" data-i18n="device.powerStatus">Power Status</div>
-            <div class="status-main" style="color:var(--green-600);">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
-              <span data-i18n="device.battery">Battery 82%</span>
-            </div>
-            <div class="status-foot"><span data-i18n="device.solarCharging">☀️ Solar Charging</span><span style="color:var(--green-600); font-weight:600;" data-i18n="device.good">Good</span></div>
-          </div>
-          <div class="card status-card">
-            <div class="status-eyebrow" data-i18n="device.connStatus">Connectivity Status</div>
-            <div class="status-main" style="color:var(--blue-500);">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6a9 9 0 0 1 14 0M8.5 16a4.5 4.5 0 0 1 7 0M12 20h.01"/></svg>
-              <span data-i18n="device.wifiConnected">WiFi Connected</span>
-            </div>
-            <div class="status-foot"><span data-i18n="device.signalStrength">Signal Strength: <b>Strong</b></span></div>
-            <div class="status-foot" style="margin-top:4px;"><span style="color:var(--green-600); font-weight:600;" data-i18n="device.dataCurrent">Data is current</span></div>
-          </div>
-          <div class="card status-card">
-            <div class="status-eyebrow" data-i18n="device.lastReboot">Last Reboot</div>
-            <div class="status-main" style="color:var(--ink-900);">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-              May 10, 2025
-            </div>
-            <div class="status-foot"><span>08:15 AM</span></div>
-          </div>
-        </div>
-
-        <div class="card device-info-card">
-          <div class="status-eyebrow" style="margin-bottom:0;" data-i18n="device.deviceInfo">Device Information</div>
-          <div style="display:flex; gap:26px; margin-top:14px; flex-wrap:wrap;">
-            <div class="device-visual">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 19h20L12 3Z"/></svg>
-              <span>AQUAYIELD</span>
-            </div>
-            <div class="device-info-grid" style="flex:1; min-width:280px;">
-              <div class="dinfo-label" data-i18n="device.deviceId">Device ID</div><div class="dinfo-value">AY-BOX-01</div>
-              <div class="dinfo-label" data-i18n="device.firmware">Firmware Version</div><div class="dinfo-value">v1.2.3</div>
-              <div class="dinfo-label" data-i18n="device.deviceModel">Device Model</div><div class="dinfo-value" data-i18n="device.deviceModelValue">AquaYield Box Pro</div>
-              <div class="dinfo-label" data-i18n="device.installedOn">Installed On</div><div class="dinfo-value">Apr 12, 2025</div>
-              <div class="dinfo-label" data-i18n="device.location">Location</div><div class="dinfo-value" data-i18n="device.locationValue">Farm – North Pond</div>
-              <div></div><div></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ TANKS ============ -->
-      <section class="page" id="page-tanks">
-        <div class="page-head page-head-row">
-          <div><h1 data-i18n="nav.tanks">Tanks</h1><p data-i18n="tanks.subtitle">Manage and monitor all active aquaculture systems.</p></div>
-          <button class="btn-primary">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-            <span data-i18n="tanks.addTank">Add Tank</span>
-          </button>
-        </div>
-        <div class="tanks-grid" id="tanksGrid"></div>
       </section>
 
       <!-- ============ REPORTS ============ -->
       <section class="page" id="page-reports">
-        <div class="page-head page-head-row">
-          <div><h1 data-i18n="nav.reports">Reports</h1><p data-i18n="reports.subtitle">Generate and view automated water quality reports.</p></div>
-          <button class="btn-primary">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-            <span data-i18n="reports.newReport">New Report</span>
-          </button>
-        </div>
-
-        <div class="reports-layout">
-          <div>
-            <div class="tabs">
-              <button class="active" data-rtab="recent" data-i18n="reports.tabRecent">Recent Reports</button>
-              <button data-rtab="scheduled" data-i18n="reports.tabScheduled">Scheduled</button>
-              <button data-rtab="archived" data-i18n="reports.tabArchived">Archived</button>
-            </div>
-            <div class="card" id="reportsList"></div>
-            <div class="load-more"><a href="#" data-i18n="reports.loadMore">Load More Reports</a></div>
+        <div class="page-head"><h1 data-i18n="nav.reports">Reports</h1></div>
+        <div class="filter-bar">
+          <div class="seg" id="reportSeg">
+            <button data-filter="all" data-i18n="reports.all">All</button>
+            <button data-filter="alert" data-i18n="nav.alerts">Alerts</button>
+            <button data-filter="summary" data-i18n="reports.summaries">Summaries</button>
+            <button data-filter="question" data-i18n="reports.questions">Questions</button>
           </div>
-
-          <div>
-            <div class="card" style="padding:20px; margin-bottom:16px;">
-              <div style="display:flex; align-items:center; gap:9px; margin-bottom:16px;">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0f9aa4" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-                <h3 style="font-size:15px; margin:0;" data-i18n="reports.scheduleReport">Schedule Report</h3>
-              </div>
-              <div class="field">
-                <label data-i18n="reports.reportType">Report Type</label>
-                <select><option data-i18n="reports.comprehensive">Comprehensive Water Quality</option><option data-i18n="reports.feedingSummary">Feeding Summary</option><option data-i18n="reports.alertsSummary">Alerts Summary</option></select>
-              </div>
-              <div class="field">
-                <label data-i18n="reports.frequency">Frequency</label>
-                <select><option data-i18n="reports.weekly">Weekly</option><option data-i18n="reports.daily">Daily</option><option data-i18n="reports.monthly">Monthly</option></select>
-              </div>
-              <div class="field">
-                <label data-i18n="reports.recipients">Recipients (Emails)</label>
-                <input type="email" placeholder="manager@aquayield.com">
-              </div>
-              <button class="btn-secondary" style="width:100%;" data-i18n="reports.saveSetup">Save Setup</button>
-            </div>
-
-            <div class="card storage-card">
-              <div class="l" data-i18n="reports.storageUsed">Storage Used</div>
-              <div class="v">1.2 GB</div>
-              <div class="storage-bar"><div class="storage-bar-fill"></div></div>
-              <div class="foot" data-i18n="reports.quota">24% of 5GB Quota</div>
-            </div>
-          </div>
+          <button class="btn-secondary" id="deleteBtn" data-i18n="reports.delete">Delete all</button>
         </div>
+        <div id="reportsList"></div>
+      </section>
+
+      <!-- ============ DEVICE STATUS ============ -->
+      <section class="page" id="page-device">
+        <div class="page-head"><h1 data-i18n="nav.device">Device Status</h1></div>
+        <div class="card" id="deviceList"></div>
+      </section>
+
+      <!-- ============ TANKS ============ -->
+      <section class="page" id="page-tanks">
+        <div class="page-head"><h1 data-i18n="nav.tanks">Tanks</h1></div>
+        <div class="tanks-grid" id="tanksGrid"></div>
       </section>
 
       <!-- ============ SETTINGS ============ -->
       <section class="page" id="page-settings">
-        <div class="page-head"><h1 data-i18n="nav.settings">Settings</h1><p data-i18n="settings.subtitle">Manage your account, alerts, and app preferences.</p></div>
-        <div class="card settings-list" id="settingsList"></div>
+        <div class="page-head"><h1 data-i18n="nav.settings">Settings</h1></div>
+        <div class="card settings-row">
+          <h2 class="section-title" id="langTitle" data-i18n="settings.language">Language</h2>
+          <div class="seg" id="langSeg" role="group" aria-labelledby="langTitle">
+            <button data-lang="en" lang="en">English</button>
+            <button data-lang="ar" lang="ar">العربية</button>
+          </div>
+        </div>
       </section>
 
       <!-- ============ HELP ============ -->
       <section class="page" id="page-help">
-        <div class="page-head"><h1 data-i18n="nav.help">Help &amp; Support</h1><p data-i18n="help.subtitle">Reach the AquaYield team or browse quick answers.</p></div>
-        <div class="card" style="padding:26px; max-width:640px;">
-          <p style="margin:0 0 16px 0; font-size:14px; color:var(--ink-700); line-height:1.6;" data-i18n="help.text">Have a question about your readings, an alert, or your device? Our support team typically replies within a few hours.</p>
-          <div style="display:flex; gap:10px;">
-            <button class="btn-primary" data-i18n="sidebar.contactSupport">Contact Support</button>
-            <button class="btn-secondary" data-i18n="help.browseFaq">Browse FAQ</button>
-          </div>
+        <div class="page-head"><h1 data-i18n="nav.help">Help</h1></div>
+        <div class="card help-list">
+          <details><summary data-i18n="help.levels.q">What do Safe, Warning and Critical mean?</summary><p data-i18n="help.levels.a">Safe: the reading is inside the safe range. Warning: it is outside the safe range, so fix it soon. Critical: the fish are in danger, act now.</p></details>
+          <details><summary data-i18n="help.offline.q">A tank says Offline. What should I do?</summary><p data-i18n="help.offline.a">No reading came for 20 seconds, so any numbers on the screen are old. Check the tank yourself, then the sensor box and its power.</p></details>
+          <details><summary data-i18n="help.control.q">Does AquaYield control my equipment?</summary><p data-i18n="help.control.a">No. It only shows readings and suggests steps. You decide and do them yourself.</p></details>
+          <details><summary data-i18n="help.ai.q">What if the AI does not answer?</summary><p data-i18n="help.ai.a">The free AI has a daily limit and needs internet. The built-in steps for each problem still appear without it.</p></details>
+          <details><summary data-i18n="help.data.q">Where are my readings and alerts kept?</summary><p data-i18n="help.data.a">Old alerts and answers are in Reports, up to 100 of each, in this browser only. Readings are not saved. Nothing is saved, and no alert appears, while the dashboard is closed.</p></details>
+          <details><summary data-i18n="help.ranges.q">Are the safe ranges right for my fish?</summary><p data-i18n="help.ranges.a">They are for barramundi in Red Sea water and were made for a test farm. Ask a fish farm expert to check them before you use them with real fish.</p></details>
         </div>
       </section>
 
@@ -329,6 +211,15 @@
   <nav class="nav" id="moreList"></nav>
 </dialog>
 
+<dialog class="confirm-box" id="deleteBox" aria-labelledby="deleteTitle">
+  <h2 id="deleteTitle" data-i18n="reports.deleteTitle">Delete all reports?</h2>
+  <p data-i18n="reports.deleteText">All finished alerts, summaries and old answers will be deleted. You cannot undo this.</p>
+  <div class="confirm-actions">
+    <button class="btn-secondary" id="deleteNo" data-i18n="reports.keep">Keep them</button>
+    <button class="btn-danger" id="deleteYes" data-i18n="reports.delete">Delete all</button>
+  </div>
+</dialog>
+
 <!-- shown over any page while a tank is in danger (ai-assistant.js) -->
 <div class="danger-box" id="dangerBox" role="alert" hidden>
   <h2 data-i18n="ai.dangerTitle">Danger: act now</h2>
@@ -341,7 +232,7 @@
 <script src="js/farm-profile.js"></script>
 <script src="js/fish-expert.js"></script>
 <script src="js/alerts.js"></script>
-<script src="js/history.js"></script>
+<script src="js/reports.js"></script>
 <script src="js/app.js"></script>
 <script src="js/ai-assistant.js"></script>
 </body>

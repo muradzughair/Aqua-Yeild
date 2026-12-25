@@ -16,126 +16,118 @@ let currentLang = 'en';
 /* pick the Arabic field ("xAr") when in Arabic mode, falling back to the English one */
 function T(o, k){ if(currentLang === 'ar' && o[k+'Ar'] !== undefined) return o[k+'Ar']; return o[k]; }
 function txt(key){ const dict = I18N[currentLang] || I18N.en; return dict[key] !== undefined ? dict[key] : (I18N.en[key] || ''); }
-function healthLabel(h){
-  if(currentLang !== 'ar') return h;
-  const map = { Good:'جيد', Warning:'تحذير', Critical:'حرج', '--':'--' };
-  return map[h] !== undefined ? map[h] : h;
-}
-
 const I18N = {
   en: {
-    'nav.dashboard':'Dashboard', 'nav.ai':'AI Suggestions', 'nav.alerts':'Alerts', 'nav.history':'History &amp; Trends',
-    'nav.device':'Device Status', 'nav.tanks':'Tanks', 'nav.reports':'Reports', 'nav.settings':'Settings', 'nav.help':'Help &amp; Support',
-    'sidebar.helpText':"Need help? We're here for you.", 'sidebar.contactSupport':'Contact Support',
+    'nav.reports':'Reports', 'tab.reports':'Reports', 'sidebar.open':'Open the sidebar', 'sidebar.close':'Close the sidebar',
+    'ai.logTitle':'Answers', 'ai.clear':'Clear', 'ai.empty':'No new answers. Old ones are in Reports.', 'ai.nextAdvice':'Next advice at {next}',
+    'ai.left':'Questions left today: {n}.', 'ai.summaryUsed':'The daily summary is already used today.',
+    'alerts.none':'No problems right now. Finished alerts are in Reports.',
+    'reports.all':'All', 'reports.summaries':'Summaries', 'reports.questions':'Questions', 'reports.today':'Today', 'reports.yesterday':'Yesterday',
+    'reports.none':'Nothing here yet. Finished alerts, summaries and old answers appear here.', 'reports.delete':'Delete all', 'reports.keep':'Keep them',
+    'reports.deleteTitle':'Delete all reports?', 'reports.deleteText':'All finished alerts, summaries and old answers will be deleted. You cannot undo this.',
+    'nav.dashboard':'Dashboard', 'nav.ai':'AI Suggestions', 'nav.alerts':'Alerts',
+    'nav.device':'Device Status', 'nav.tanks':'Tanks', 'nav.settings':'Settings', 'nav.help':'Help',
     'topbar.tank1':'Tank 1', 'topbar.tank2':'Tank 2', 'topbar.tank3':'Tank 3',
     'topbar.chooseTank':'Choose tank', 'topbar.online':'Online', 'topbar.offline':'Offline', 'dash.oldData':'No data from the sensor box since {time}. The numbers below are old. Check the tank yourself.', 'topbar.userName':'Aqua Farmer',
-    'tab.home':'Home', 'tab.ai':'AI', 'tab.alerts':'Alerts', 'tab.history':'History', 'tab.more':'More', 'tab.close':'Close',
-    'dash.title':'Dashboard', 'dash.subtitle':'All your tanks, problems first.',
+    'tab.home':'Home', 'tab.ai':'AI', 'tab.alerts':'Alerts', 'tab.more':'More', 'tab.close':'Close',
+    'dash.title':'Dashboard',
     'dash.readings':'{tank} readings', 'dash.lastReading':'Last reading {time}', 'dash.safe':'Safe range', 'dash.whatToDo':'What to do', 'dash.allAdvice':'All advice',
     'dash.allSafe':'All readings are safe.', 'dash.moreProblems':'Other problems: {n}',
     'dash.noDataYet':'No data from this tank yet.', 'dash.noDataSince':'No data since {time}.', 'dash.lastWasCritical':'Its last reading was critical.',
     'dash.offlineStep':'Check the tank yourself, then the sensor box and its power.',
     'level.ok':'Safe', 'level.low':'Low', 'level.high':'High', 'level.veryLow':'Very low', 'level.veryHigh':'Very high', 'level.old':'Old',
     'trend.up':'Rising', 'trend.down':'Falling',
-    'dash.recentAlerts':'Recent Alerts', 'dash.quickOverview':'Quick Overview',
-    'dash.avgDo':'Average DO (Today)', 'dash.avgPh':'Average pH (Today)', 'dash.avgTemp':'Water Temp (Avg)',
     'dash.toxicPart':'Toxic part', 'dash.toxicUnknown':'needs pH, temperature and salinity',
-    'ai.subtitle':'Barramundi expert for your tanks. It suggests; you decide.', 'ai.ask':'Ask the fish expert', 'ai.askBtn':'Ask',
-    'ai.placeholder':'Ask about your tanks, fish or water…', 'ai.summaryBtn':'Daily summary', 'ai.logTitle':'Answers and alerts',
-    'ai.adviceTitle':'Advice for each tank', 'ai.adviceTimes':'Updated {time}. Next advice at {next}.', 'ai.status':'Tank status', 'ai.tankSafe':'No problems right now',
+    'ai.ask':'Ask the fish expert', 'ai.askBtn':'Ask',
+    'ai.placeholder':'Ask about your tanks, fish or water…', 'ai.summaryBtn':'Daily summary',
+    'ai.adviceTitle':'Advice for each tank',
     'ai.dangerTitle':'Danger: act now', 'ai.dangerOk':'Got it', 'ai.dangerCleared':'This tank is no longer critical.', 'ai.retry':'Try again',
-    'ai.usedToday':'AI used today:', 'ai.use.alert':'alerts', 'ai.use.question':'questions', 'ai.use.advice':'tank advice', 'ai.use.summary':'summary',
     'ai.level.safe':'Safe', 'ai.level.warning':'Warning', 'ai.level.critical':'Critical', 'ai.level.unknown':'Unknown', 'ai.wholeFarm':'Whole farm',
-    'ai.problem':'What is wrong', 'ai.cause':'Likely cause', 'ai.reason':'Why', 'ai.actions':'What to do now', 'ai.recheck':'Check again', 'ai.firstStep':'First step',
-    'ai.kind.alert':'Problem detected', 'ai.kind.summary':'Daily summary', 'ai.source.ai':'AI', 'ai.source.builtin':'Built-in steps',
-    'ai.thinking':'The AI is analysing…', 'ai.empty':'No answers yet.', 'ai.noDevice':'Waiting for live readings.',
+    'ai.cause':'Likely cause', 'ai.reason':'Why', 'ai.actions':'What to do now', 'ai.recheck':'Check again', 'ai.firstStep':'First step',
+    'ai.kind.summary':'Daily summary', 'ai.source.ai':'AI',
+    'ai.thinking':'The AI is analysing…',
     'ai.outOfScope':'I can only help with your fish, tanks and water.',
     'ai.err.nokey':'No AI key found. Add your Gemini key to dashboard/js/config.js.', 'ai.err.limit':"Today's AI limit for this is used up. It resets at midnight Pacific time.",
     'ai.err.quota':'Google says the free limit is reached. Try again later.', 'ai.err.config':'Google rejected the request. Check the key and model name in dashboard/js/config.js.',
     'ai.err.busy':'The AI service is busy. Try again in a few minutes.', 'ai.err.slow':'The AI took too long to answer. Try again in a few minutes.', 'ai.err.offline':'Could not reach the AI. Check the internet connection.',
     'ai.err.badanswer':'The AI gave an unclear answer.', 'ai.err.minute':'Too many questions at once. Wait a minute and try again.',
-    'alerts.subtitle':'Every problem the dashboard saw. Press one to see what to do.', 'alerts.all':'All', 'alerts.active':'Active', 'alerts.resolved':'Resolved',
-    'alerts.none':'No problems recorded.', 'alerts.noneActive':'No active problems.', 'alerts.low':'{name} too low', 'alerts.high':'{name} too high',
+    'alerts.low':'{name} too low', 'alerts.high':'{name} too high',
     'alerts.soFar':'Started {start}, {length} so far', 'alerts.lasted':'{start} to {end}, lasted {length}',
     'alerts.noData':'Started {start}, no data since {end}', 'alerts.cut':'Started {start}, data stopped at {end}', 'alerts.unknownEnd':'End unknown',
     'alerts.worst.low':'Lowest', 'alerts.worst.high':'Highest', 'alerts.nextTime':'What to do if it happens again',
     'time.short':'less than 1 min', 'time.h':'h', 'time.min':'min',
-    'hist.subtitle':'Readings are saved only while this dashboard is open, in this browser, for the last 24 hours.', 'hist.h1':'1 hour', 'hist.h6':'6 hours', 'hist.h24':'24 hours',
-    'hist.reading':'Reading', 'hist.critical':'Critical limit', 'hist.gap':'A gap in the line means no data.', 'hist.empty':'No saved readings for this tank yet.',
-    'hist.noValue':'No readings.', 'hist.toxicAmmonia':'Toxic ammonia', 'hist.lowest':'Lowest', 'hist.average':'Average', 'hist.highest':'Highest', 'hist.table':'Show the numbers as a table', 'hist.time':'Time',
-    'device.subtitle':"Power, connectivity, and hardware info for Tank 1's sensor box.", 'device.powerStatus':'Power Status', 'device.battery':'Battery 82%',
-    'device.solarCharging':'☀️ Solar Charging', 'device.good':'Good', 'device.connStatus':'Connectivity Status', 'device.wifiConnected':'WiFi Connected',
-    'device.signalStrength':'Signal Strength: <b>Strong</b>', 'device.dataCurrent':'Data is current', 'device.lastReboot':'Last Reboot',
-    'device.deviceInfo':'Device Information', 'device.deviceId':'Device ID', 'device.firmware':'Firmware Version', 'device.deviceModel':'Device Model',
-    'device.deviceModelValue':'AquaYield Box Pro', 'device.installedOn':'Installed On', 'device.location':'Location', 'device.locationValue':'Farm – North Pond',
-    'tanks.subtitle':'Manage and monitor all active aquaculture systems.', 'tanks.addTank':'Add Tank', 'tanks.lastUpdated':'Last updated:',
-    'tanks.online':'Online', 'tanks.offline':'Offline', 'tanks.health':'Health', 'tanks.temp':'Temp', 'tanks.do':'DO', 'tanks.viewDetails':'View Details ›',
-    'reports.subtitle':'Generate and view automated water quality reports.', 'reports.newReport':'New Report',
-    'reports.tabRecent':'Recent Reports', 'reports.tabScheduled':'Scheduled', 'reports.tabArchived':'Archived', 'reports.loadMore':'Load More Reports',
-    'reports.scheduleReport':'Schedule Report', 'reports.reportType':'Report Type', 'reports.comprehensive':'Comprehensive Water Quality',
-    'reports.feedingSummary':'Feeding Summary', 'reports.alertsSummary':'Alerts Summary', 'reports.frequency':'Frequency', 'reports.weekly':'Weekly',
-    'reports.daily':'Daily', 'reports.monthly':'Monthly', 'reports.recipients':'Recipients (Emails)', 'reports.saveSetup':'Save Setup',
-    'reports.storageUsed':'Storage Used', 'reports.quota':'24% of 5GB Quota', 'reports.view':'View', 'reports.pdf':'↓ PDF', 'reports.csv':'↓ CSV',
-    'settings.subtitle':'Manage your account, alerts, and app preferences.',
-    'help.subtitle':'Reach the AquaYield team or browse quick answers.',
-    'help.text':'Have a question about your readings, an alert, or your device? Our support team typically replies within a few hours.', 'help.browseFaq':'Browse FAQ',
+    'device.box':'{tank} sensor box',
+    'device.last':'Last reading: {time}', 'device.never':'No readings received yet',
+    'tanks.temp':'Temperature', 'tanks.do':'Oxygen', 'tanks.viewDetails':'View details',
+    'settings.language':'Language',
+    'help.levels.q':'What do Safe, Warning and Critical mean?',
+    'help.levels.a':'Safe: the reading is inside the safe range. Warning: it is outside the safe range, so fix it soon. Critical: the fish are in danger, act now.',
+    'help.offline.q':'A tank says Offline. What should I do?',
+    'help.offline.a':'No reading came for 20 seconds, so any numbers on the screen are old. Check the tank yourself, then the sensor box and its power.',
+    'help.control.q':'Does AquaYield control my equipment?',
+    'help.control.a':'No. It only shows readings and suggests steps. You decide and do them yourself.',
+    'help.ai.q':'What if the AI does not answer?',
+    'help.ai.a':'The free AI has a daily limit and needs internet. The built-in steps for each problem still appear without it.',
+    'help.data.q':'Where are my readings and alerts kept?',
+    'help.data.a':'Old alerts and answers are in Reports, up to 100 of each, in this browser only. Readings are not saved. Nothing is saved, and no alert appears, while the dashboard is closed.',
+    'help.ranges.q':'Are the safe ranges right for my fish?',
+    'help.ranges.a':'They are for barramundi in Red Sea water and were made for a test farm. Ask a fish farm expert to check them before you use them with real fish.',
   },
   ar: {
-    'nav.dashboard':'لوحة التحكم', 'nav.ai':'اقتراحات الذكاء الاصطناعي', 'nav.alerts':'التنبيهات', 'nav.history':'السجل والاتجاهات',
-    'nav.device':'حالة الجهاز', 'nav.tanks':'الخزانات', 'nav.reports':'التقارير', 'nav.settings':'الإعدادات', 'nav.help':'المساعدة والدعم',
-    'sidebar.helpText':'هل تحتاج مساعدة؟ نحن هنا من أجلك.', 'sidebar.contactSupport':'تواصل مع الدعم',
+    'nav.reports':'التقارير', 'tab.reports':'التقارير', 'sidebar.open':'افتح القائمة الجانبية', 'sidebar.close':'أغلق القائمة الجانبية',
+    'ai.logTitle':'الإجابات', 'ai.clear':'مسح', 'ai.empty':'لا توجد إجابات جديدة. الإجابات القديمة في التقارير.', 'ai.nextAdvice':'النصيحة التالية {next}',
+    'ai.left':'الأسئلة المتبقية اليوم: {n}.', 'ai.summaryUsed':'تم استخدام الملخص اليومي اليوم.',
+    'alerts.none':'لا توجد مشاكل الآن. التنبيهات المنتهية في التقارير.',
+    'reports.all':'الكل', 'reports.summaries':'الملخصات', 'reports.questions':'الأسئلة', 'reports.today':'اليوم', 'reports.yesterday':'أمس',
+    'reports.none':'لا يوجد شيء هنا بعد. تظهر هنا التنبيهات المنتهية والملخصات والإجابات القديمة.', 'reports.delete':'حذف الكل', 'reports.keep':'إبقاؤها',
+    'reports.deleteTitle':'حذف كل التقارير؟', 'reports.deleteText':'سيتم حذف كل التنبيهات المنتهية والملخصات والإجابات القديمة. لا يمكن التراجع عن ذلك.',
+    'nav.dashboard':'لوحة التحكم', 'nav.ai':'اقتراحات الذكاء الاصطناعي', 'nav.alerts':'التنبيهات',
+    'nav.device':'حالة الجهاز', 'nav.tanks':'الخزانات', 'nav.settings':'الإعدادات', 'nav.help':'المساعدة',
     'topbar.tank1':'الخزان 1', 'topbar.tank2':'الخزان 2', 'topbar.tank3':'الخزان 3',
     'topbar.chooseTank':'اختر الخزان', 'topbar.online':'متصل', 'topbar.offline':'غير متصل', 'dash.oldData':'لا توجد بيانات من صندوق المستشعرات منذ {time}. الأرقام أدناه قديمة. افحص الخزان بنفسك.', 'topbar.userName':'مزارع الأحياء المائية',
-    'tab.home':'الرئيسية', 'tab.ai':'الذكاء', 'tab.alerts':'التنبيهات', 'tab.history':'السجل', 'tab.more':'المزيد', 'tab.close':'إغلاق',
-    'dash.title':'لوحة التحكم', 'dash.subtitle':'جميع خزاناتك، والمشاكل أولًا.',
+    'tab.home':'الرئيسية', 'tab.ai':'الذكاء', 'tab.alerts':'التنبيهات', 'tab.more':'المزيد', 'tab.close':'إغلاق',
+    'dash.title':'لوحة التحكم',
     'dash.readings':'قراءات {tank}', 'dash.lastReading':'آخر قراءة {time}', 'dash.safe':'النطاق الآمن', 'dash.whatToDo':'ماذا تفعل', 'dash.allAdvice':'كل النصائح',
     'dash.allSafe':'جميع القراءات آمنة.', 'dash.moreProblems':'مشاكل أخرى: {n}',
     'dash.noDataYet':'لا توجد بيانات من هذا الخزان بعد.', 'dash.noDataSince':'لا توجد بيانات منذ {time}.', 'dash.lastWasCritical':'كانت آخر قراءة حرجة.',
     'dash.offlineStep':'افحص الخزان بنفسك، ثم صندوق المستشعرات والكهرباء.',
     'level.ok':'آمن', 'level.low':'منخفض', 'level.high':'مرتفع', 'level.veryLow':'منخفض جدًا', 'level.veryHigh':'مرتفع جدًا', 'level.old':'قديمة',
     'trend.up':'في ارتفاع', 'trend.down':'في انخفاض',
-    'dash.recentAlerts':'أحدث التنبيهات', 'dash.quickOverview':'نظرة سريعة',
-    'dash.avgDo':'متوسط الأكسجين الذائب (اليوم)', 'dash.avgPh':'متوسط الأس الهيدروجيني (اليوم)', 'dash.avgTemp':'متوسط درجة حرارة الماء',
     'dash.toxicPart':'الجزء السام', 'dash.toxicUnknown':'يتطلب الحموضة والحرارة والملوحة',
-    'ai.subtitle':'خبير أسماك الباراموندي لخزاناتك. هو يقترح وأنت تقرر.', 'ai.ask':'اسأل خبير الأسماك', 'ai.askBtn':'اسأل',
-    'ai.placeholder':'اسأل عن خزاناتك أو أسماكك أو الماء…', 'ai.summaryBtn':'الملخص اليومي', 'ai.logTitle':'الإجابات والتنبيهات',
-    'ai.adviceTitle':'نصائح لكل خزان', 'ai.adviceTimes':'آخر تحديث {time}. النصيحة التالية {next}.', 'ai.status':'حالة الخزان', 'ai.tankSafe':'لا توجد مشاكل الآن',
+    'ai.ask':'اسأل خبير الأسماك', 'ai.askBtn':'اسأل',
+    'ai.placeholder':'اسأل عن خزاناتك أو أسماكك أو الماء…', 'ai.summaryBtn':'الملخص اليومي',
+    'ai.adviceTitle':'نصائح لكل خزان',
     'ai.dangerTitle':'خطر: تصرّف الآن', 'ai.dangerOk':'فهمت', 'ai.dangerCleared':'لم يعد هذا الخزان في حالة حرجة.', 'ai.retry':'حاول مرة أخرى',
-    'ai.usedToday':'استخدام الذكاء الاصطناعي اليوم:', 'ai.use.alert':'تنبيهات', 'ai.use.question':'أسئلة', 'ai.use.advice':'نصائح الخزانات', 'ai.use.summary':'ملخص',
     'ai.level.safe':'آمن', 'ai.level.warning':'تحذير', 'ai.level.critical':'حرج', 'ai.level.unknown':'غير معروف', 'ai.wholeFarm':'المزرعة كاملة',
-    'ai.problem':'ما المشكلة', 'ai.cause':'السبب المحتمل', 'ai.reason':'لماذا', 'ai.actions':'ماذا تفعل الآن', 'ai.recheck':'أعد الفحص', 'ai.firstStep':'الخطوة الأولى',
-    'ai.kind.alert':'تم رصد مشكلة', 'ai.kind.summary':'الملخص اليومي', 'ai.source.ai':'ذكاء اصطناعي', 'ai.source.builtin':'خطوات مدمجة',
-    'ai.thinking':'الذكاء الاصطناعي يحلل…', 'ai.empty':'لا توجد إجابات بعد.', 'ai.noDevice':'بانتظار القراءات المباشرة.',
+    'ai.cause':'السبب المحتمل', 'ai.reason':'لماذا', 'ai.actions':'ماذا تفعل الآن', 'ai.recheck':'أعد الفحص', 'ai.firstStep':'الخطوة الأولى',
+    'ai.kind.summary':'الملخص اليومي', 'ai.source.ai':'ذكاء اصطناعي',
+    'ai.thinking':'الذكاء الاصطناعي يحلل…',
     'ai.outOfScope':'يمكنني المساعدة فقط في أسماكك وخزاناتك ومائك.',
     'ai.err.nokey':'لا يوجد مفتاح. أضف مفتاح Gemini إلى الملف dashboard/js/config.js.', 'ai.err.limit':'انتهى الحد اليومي لهذا الاستخدام. يتجدد عند منتصف الليل بتوقيت المحيط الهادئ.',
     'ai.err.quota':'تم بلوغ الحد المجاني من Google. حاول لاحقًا.', 'ai.err.config':'رفضت Google الطلب. تحقق من المفتاح واسم النموذج في dashboard/js/config.js.',
     'ai.err.busy':'الخدمة مشغولة. حاول بعد بضع دقائق.', 'ai.err.slow':'استغرق الذكاء الاصطناعي وقتًا طويلًا. حاول بعد بضع دقائق.', 'ai.err.offline':'تعذر الوصول إلى الذكاء الاصطناعي. تحقق من الإنترنت.',
     'ai.err.badanswer':'إجابة الذكاء الاصطناعي غير واضحة.', 'ai.err.minute':'أسئلة كثيرة في وقت واحد. انتظر دقيقة ثم حاول.',
-    'alerts.subtitle':'كل مشكلة رصدتها لوحة التحكم. اضغط على أي منها لترى ماذا تفعل.', 'alerts.all':'الكل', 'alerts.active':'نشطة', 'alerts.resolved':'انتهت',
-    'alerts.none':'لا توجد مشاكل مسجلة.', 'alerts.noneActive':'لا توجد مشاكل نشطة.', 'alerts.low':'{name} أقل من الحد الآمن', 'alerts.high':'{name} أعلى من الحد الآمن',
+    'alerts.low':'{name} أقل من الحد الآمن', 'alerts.high':'{name} أعلى من الحد الآمن',
     'alerts.soFar':'بدأت {start}، منذ {length}', 'alerts.lasted':'من {start} إلى {end}، استمرت {length}',
     'alerts.noData':'بدأت {start}، لا بيانات منذ {end}', 'alerts.cut':'بدأت {start}، توقفت البيانات {end}', 'alerts.unknownEnd':'النهاية غير معروفة',
     'alerts.worst.low':'أدنى قراءة', 'alerts.worst.high':'أعلى قراءة', 'alerts.nextTime':'ماذا تفعل إذا تكررت',
     'time.short':'أقل من دقيقة', 'time.h':'س', 'time.min':'د',
-    'hist.subtitle':'تُحفظ القراءات فقط أثناء فتح لوحة التحكم، في هذا المتصفح، لآخر 24 ساعة.', 'hist.h1':'ساعة', 'hist.h6':'6 ساعات', 'hist.h24':'24 ساعة',
-    'hist.reading':'القراءة', 'hist.critical':'الحد الحرج', 'hist.gap':'الفراغ في الخط يعني عدم وجود بيانات.', 'hist.empty':'لا توجد قراءات محفوظة لهذا الخزان بعد.',
-    'hist.noValue':'لا توجد قراءات.', 'hist.toxicAmmonia':'الأمونيا السامة', 'hist.lowest':'الأدنى', 'hist.average':'المتوسط', 'hist.highest':'الأعلى', 'hist.table':'عرض الأرقام في جدول', 'hist.time':'الوقت',
-    'device.subtitle':'معلومات الطاقة والاتصال والعتاد لصندوق مستشعرات الخزان 1.', 'device.powerStatus':'حالة الطاقة', 'device.battery':'البطارية 82٪',
-    'device.solarCharging':'☀️ شحن بالطاقة الشمسية', 'device.good':'جيد', 'device.connStatus':'حالة الاتصال', 'device.wifiConnected':'متصل بشبكة WiFi',
-    'device.signalStrength':'قوة الإشارة: <b>قوية</b>', 'device.dataCurrent':'البيانات محدّثة', 'device.lastReboot':'آخر إعادة تشغيل',
-    'device.deviceInfo':'معلومات الجهاز', 'device.deviceId':'معرّف الجهاز', 'device.firmware':'إصدار البرنامج الثابت', 'device.deviceModel':'طراز الجهاز',
-    'device.deviceModelValue':'AquaYield Box Pro', 'device.installedOn':'تاريخ التركيب', 'device.location':'الموقع', 'device.locationValue':'المزرعة – البركة الشمالية',
-    'tanks.subtitle':'إدارة ومراقبة جميع أنظمة تربية الأحياء المائية النشطة.', 'tanks.addTank':'إضافة خزان', 'tanks.lastUpdated':'آخر تحديث:',
-    'tanks.online':'متصل', 'tanks.offline':'غير متصل', 'tanks.health':'الحالة', 'tanks.temp':'الحرارة', 'tanks.do':'الأكسجين الذائب', 'tanks.viewDetails':'‹ عرض التفاصيل',
-    'reports.subtitle':'إنشاء وعرض تقارير جودة المياه التلقائية.', 'reports.newReport':'تقرير جديد',
-    'reports.tabRecent':'التقارير الأخيرة', 'reports.tabScheduled':'المجدولة', 'reports.tabArchived':'المؤرشفة', 'reports.loadMore':'تحميل المزيد من التقارير',
-    'reports.scheduleReport':'جدولة تقرير', 'reports.reportType':'نوع التقرير', 'reports.comprehensive':'جودة مياه شاملة',
-    'reports.feedingSummary':'ملخص التغذية', 'reports.alertsSummary':'ملخص التنبيهات', 'reports.frequency':'التكرار', 'reports.weekly':'أسبوعي',
-    'reports.daily':'يومي', 'reports.monthly':'شهري', 'reports.recipients':'المستلمون (البريد الإلكتروني)', 'reports.saveSetup':'حفظ الإعداد',
-    'reports.storageUsed':'التخزين المستخدم', 'reports.quota':'24٪ من حصة 5 جيجابايت', 'reports.view':'عرض', 'reports.pdf':'↓ PDF', 'reports.csv':'↓ CSV',
-    'settings.subtitle':'إدارة حسابك والتنبيهات وتفضيلات التطبيق.',
-    'help.subtitle':'تواصل مع فريق AquaYield أو تصفّح الأسئلة الشائعة.',
-    'help.text':'هل لديك سؤال حول قراءاتك أو تنبيه أو جهازك؟ عادةً ما يرد فريق الدعم خلال بضع ساعات.', 'help.browseFaq':'تصفّح الأسئلة الشائعة',
+    'device.box':'صندوق مستشعرات {tank}',
+    'device.last':'آخر قراءة: {time}', 'device.never':'لم تصل أي قراءات بعد',
+    'tanks.temp':'الحرارة', 'tanks.do':'الأكسجين', 'tanks.viewDetails':'عرض التفاصيل',
+    'settings.language':'اللغة',
+    'help.levels.q':'ماذا تعني آمن وتحذير وحرج؟',
+    'help.levels.a':'آمن: القراءة داخل النطاق الآمن. تحذير: القراءة خارج النطاق الآمن، عالجها قريبًا. حرج: الأسماك في خطر، تصرّف الآن.',
+    'help.offline.q':'الخزان غير متصل. ماذا أفعل؟',
+    'help.offline.a':'لم تصل أي قراءة منذ 20 ثانية، لذلك أي أرقام على الشاشة قديمة. افحص الخزان بنفسك، ثم صندوق المستشعرات والكهرباء.',
+    'help.control.q':'هل يتحكم AquaYield بمعداتي؟',
+    'help.control.a':'لا. هو يعرض القراءات ويقترح الخطوات فقط. أنت تقرر وتنفذها بنفسك.',
+    'help.ai.q':'ماذا لو لم يُجب الذكاء الاصطناعي؟',
+    'help.ai.a':'للذكاء الاصطناعي المجاني حد يومي ويحتاج إلى الإنترنت. الخطوات المدمجة لكل مشكلة تظهر حتى بدونه.',
+    'help.data.q':'أين تُحفظ القراءات والتنبيهات؟',
+    'help.data.a':'التنبيهات والإجابات القديمة في التقارير، حتى 100 من كل نوع، في هذا المتصفح فقط. القراءات لا تُحفظ. عند إغلاق لوحة التحكم لا يُحفظ شيء ولا يظهر أي تنبيه.',
+    'help.ranges.q':'هل النطاقات الآمنة مناسبة لأسماكي؟',
+    'help.ranges.a':'هي لأسماك الباراموندي في مياه البحر الأحمر، ووُضعت لمزرعة تجريبية. اطلب من خبير استزراع مراجعتها قبل استخدامها مع أسماك حقيقية.',
   }
 };
 
@@ -155,10 +147,10 @@ function applyLanguage(lang){
   renderConnection();
   renderParams();
   renderAlertsPage();
-  renderHistory();
-  renderTanks();
   renderReports();
-  renderSettings();
+  renderTanks();
+  showLanguage();
+  setSidebar(sidebarClosed());
   if(typeof renderAiPanels === 'function') renderAiPanels();   // ai-assistant.js loads after this file
   try{ localStorage.setItem('__aquayield_lang__', lang); }catch(e){}
 }
@@ -167,42 +159,31 @@ document.getElementById('langToggle').addEventListener('click', ()=>{
   applyLanguage(currentLang === 'ar' ? 'en' : 'ar');
 });
 
+document.getElementById('langSeg').addEventListener('click', e => {
+  const lang = e.target.closest('button')?.dataset.lang;
+  if(lang) applyLanguage(lang);
+});
+function showLanguage(){
+  document.querySelectorAll('#langSeg button').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === currentLang);
+    b.setAttribute('aria-pressed', b.dataset.lang === currentLang);
+  });
+}
+
 /* ---------------- data ---------------- */
 /* Units, safe ranges and gauge scales come from shared/water-quality.js.
    "pos" is the gauge marker position (0-100), or null when it can't be placed. */
 const params = [
-  {key:'do',         name:'Dissolved Oxygen (DO)', nameAr:'الأكسجين الذائب (DO)', icon:'drop', color:'#3b7dd8'},
-  {key:'ph',         name:'pH', nameAr:'الأس الهيدروجيني (pH)', icon:'flask', color:'#7a5cff'},
-  {key:'temp',       name:'Temperature', nameAr:'درجة الحرارة', icon:'therm', color:'#e04338'},
-  {key:'ammonia',    name:'Total Ammonia', nameAr:'الأمونيا الكلية', icon:'vial', color:'#a05cff'},
-  {key:'turb',       name:'Turbidity (Cloudiness)', nameAr:'العكارة', icon:'waves', color:'#12b3c9'},
-  {key:'salinity',   name:'Salinity', nameAr:'الملوحة', icon:'salinity', color:'#d68910'},
-  {key:'waterlevel', name:'Water Level', nameAr:'مستوى الماء', icon:'waterlevel', color:'#1a9c72'},
+  {key:'do',         name:'Dissolved Oxygen (DO)', nameAr:'الأكسجين الذائب (DO)', icon:'drop'},
+  {key:'ph',         name:'pH', nameAr:'الأس الهيدروجيني (pH)', icon:'flask'},
+  {key:'temp',       name:'Temperature', nameAr:'درجة الحرارة', icon:'therm'},
+  {key:'ammonia',    name:'Total Ammonia', nameAr:'الأمونيا الكلية', icon:'vial'},
+  {key:'turb',       name:'Turbidity (Cloudiness)', nameAr:'العكارة', icon:'waves'},
+  {key:'salinity',   name:'Salinity', nameAr:'الملوحة', icon:'salinity'},
+  {key:'waterlevel', name:'Water Level', nameAr:'مستوى الماء', icon:'waterlevel'},
 ];
 
-/* Filled by applyReading(). Until a tank sends data it is offline and shows no numbers. */
-const NO_DATA = { online:false, offline:true, health:'--', temp:'--', do:'--', warn:false };
-const tanks = [
-  {id:1, name:'Tank 1', nameAr:'الخزان 1'},
-  {id:2, name:'Tank 2', nameAr:'الخزان 2'},
-  {id:3, name:'Tank 3', nameAr:'الخزان 3'},
-].map(t => Object.assign(t, NO_DATA, { updated:'--', updatedAr:'--' }));
-
-const reports = [
-  {type:'pdf', name:'Weekly Water Quality Summary', nameAr:'ملخص أسبوعي لجودة المياه', meta:'Oct 15 – Oct 21, 2023 · 2.4 MB', metaAr:'15 أكتوبر – 21 أكتوبر 2023 · 2.4 م.بايت', tag:'System Generated', tagAr:'تم إنشاؤه تلقائيًا', action:'PDF'},
-  {type:'csv', name:'Sensor Data Export – Tank 1', nameAr:'تصدير بيانات المستشعر – الخزان 1', meta:'Oct 01 – Oct 15, 2023 · 156 KB', metaAr:'01 أكتوبر – 15 أكتوبر 2023 · 156 ك.بايت', tag:'Manual Export', tagAr:'تصدير يدوي', action:'CSV'},
-  {type:'pdf', name:'Monthly Health Assessment', nameAr:'تقييم صحي شهري', meta:'September 2023 · 4.1 MB', metaAr:'سبتمبر 2023 · 4.1 م.بايت', tag:'System Generated', tagAr:'تم إنشاؤه تلقائيًا', action:'PDF'},
-];
-
-const settings = [
-  {icon:'<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>', title:'Profile Settings', titleAr:'إعدادات الملف الشخصي', sub:'Manage your profile information', subAr:'إدارة معلومات ملفك الشخصي'},
-  {icon:'<path d="M6 8a6 6 0 0 1 12 0c0 4.5 1.5 6 1.5 6h-15S6 12.5 6 8Z"/><path d="M10.5 20a1.7 1.7 0 0 0 3 0"/>', title:'Notification Settings', titleAr:'إعدادات الإشعارات', sub:'Manage push & SMS preferences', subAr:'إدارة تفضيلات الإشعارات والرسائل النصية'},
-  {icon:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>', title:'Alert Preferences', titleAr:'تفضيلات التنبيهات', sub:'Set alert thresholds & rules', subAr:'تحديد حدود وقواعد التنبيهات'},
-  {icon:'<path d="M3 6h18M3 12h18M3 18h12"/>', title:'Units', titleAr:'وحدات القياس', sub:'Choose measurement units', subAr:'اختر وحدات القياس'},
-  {icon:'<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>', title:'Account & Security', titleAr:'الحساب والأمان', sub:'Manage password and security', subAr:'إدارة كلمة المرور والأمان'},
-  {icon:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z"/>', title:'Language', titleAr:'اللغة', sub:'English', subAr:'العربية'},
-  {icon:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>', title:'About AquaYield', titleAr:'حول AquaYield', sub:'Version 1.2.3', subAr:'الإصدار 1.2.3'},
-];
+const tanks = [{ id:1 }, { id:2 }, { id:3 }];
 
 /* ---------------- render helpers ---------------- */
 /* gauge background: red / amber / green bands placed at the real limits */
@@ -259,7 +240,7 @@ function renderParams(){
     return `
     <div class="card param-card ${cls}" data-key="${p.key}">
       <div class="param-top">
-        <div class="param-icon" style="background:${p.color}22; color:${p.color};">${icon(p.icon)}</div>
+        <div class="param-icon">${icon(p.icon)}</div>
         <div class="param-name">${T(p,'name')}</div>
       </div>
       <div class="param-value"><span dir="ltr">${p.value}<span class="unit">${p.value === '--' ? '' : l.unit}</span></span></div>
@@ -273,63 +254,61 @@ function renderParams(){
   }).join('');
 }
 
+/* When each tank last sent something, also before this page was opened. */
+const LAST_SEEN_KEY = '__aquayield_last_seen__';
+let seenBefore = {};
+try{ seenBefore = JSON.parse(localStorage.getItem(LAST_SEEN_KEY)) || {}; }catch(e){}
+function lastSeen(tankId){ return lastReadingAt[tankId] ?? seenBefore[tankId]; }
+function saveLastSeen(){
+  try{ localStorage.setItem(LAST_SEEN_KEY, JSON.stringify(Object.assign({}, seenBefore, lastReadingAt))); }catch(e){}
+}
+setInterval(saveLastSeen, 30 * 1000);
+window.addEventListener('pagehide', saveLastSeen);
+// readings saved by the removed History page
+tanks.forEach(t => { try{ localStorage.removeItem(`__aquayield_log_${t.id}__`); }catch(e){} });
+
+/* The Tanks and Device Status pages. The buttons are made once, so a click is never lost in a redraw. */
+const TANK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>';
+document.getElementById('tanksGrid').innerHTML = tanks.map(t =>
+  `<div class="card tank-card"><div class="tank-info"></div><button class="btn-secondary" data-details="${t.id}"></button></div>`).join('');
 function renderTanks(){
-  document.getElementById('tanksGrid').innerHTML = tanks.map(t=>`
-    <div class="card tank-card ${t.offline?'offline':''}">
+  const names = currentLang === 'ar' ? TANK_NAME_BY_ID_AR : TANK_NAME_BY_ID;
+  const pill = online => `<span class="status-pill ${online ? '' : 'off'}"><span class="dot"></span> ${txt(online ? 'topbar.online' : 'topbar.offline')}</span>`;
+  const seen = id => lastSeen(id) === undefined ? txt('device.never') : txt('device.last').replace('{time}', whenText(lastSeen(id)));
+
+  document.querySelectorAll('.tank-card').forEach((card, i) => {
+    const id = tanks[i].id, online = liveTanks.has(id), readings = online ? readingsByTank[id] : {};
+    const stat = key => `<div class="tank-stat"><div class="l">${txt('tanks.' + key)}</div>
+      <div class="v"><span dir="ltr">${readings[key] === undefined ? '--' : `${WaterQuality.format(key, readings[key])} ${WaterQuality.LIMITS[key].unit}`}</span> ${levelChip(key, readings)}</div></div>`;
+    const level = { ok:'safe', warn:'warning', crit:'critical' }[WaterQuality.worst(readings)];
+    card.querySelector('.tank-info').innerHTML = `
       <div class="tank-card-top">
-        <div class="tank-card-id">
-          <div class="tank-avatar ${t.offline?'off':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></div>
-          <div>
-            <div class="tank-name">${T(t,'name')}</div>
-            <div class="tank-updated">${txt('tanks.lastUpdated')} ${T(t,'updated')}</div>
-          </div>
-        </div>
-        <span class="status-pill" style="${t.online? '' : 'background:var(--ink-100); color:var(--ink-500);'}">
-          <span class="dot" style="${t.online? '' : 'background:var(--ink-400);'}"></span> ${t.online? txt('tanks.online') : txt('tanks.offline')}
-        </span>
+        <div class="tank-card-id"><div class="tank-avatar ${online ? '' : 'off'}">${TANK_ICON}</div>
+          <div><h2 class="tank-name">${names[id]}</h2><div class="tank-updated">${seen(id)}</div></div></div>
+        ${online && level ? `<span class="ai-level ${level}">${txt('ai.level.' + level)}</span>` : pill(online)}
       </div>
-      <div class="tank-stats">
-        <div class="tank-stat"><div class="l">${txt('tanks.health')}</div><div class="v ${t.warn?'warn':(t.offline?'':'good')}">${healthLabel(t.health)}</div></div>
-        <div class="tank-stat"><div class="l">${txt('tanks.temp')}</div><div class="v ${t.warn?'warn':''}">${t.temp}</div></div>
-        <div class="tank-stat"><div class="l">${txt('tanks.do')}</div><div class="v">${t.do}</div></div>
-      </div>
-      <div class="tank-card-foot"><a href="#">${txt('tanks.viewDetails')}</a></div>
-    </div>
-  `).join('');
-}
+      <div class="tank-stats">${stat('do')}${stat('temp')}</div>`;
+    const button = card.querySelector('button');
+    button.textContent = txt('tanks.viewDetails');
+    button.setAttribute('aria-label', `${txt('tanks.viewDetails')}: ${names[id]}`);
+  });
 
-function renderReports(){
-  document.getElementById('reportsList').innerHTML = reports.map(r=>`
-    <div class="report-item">
-      <div class="report-icon ${r.type==='csv'?'csv':''}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
-      </div>
-      <div>
-        <p class="report-name">${T(r,'name')}</p>
-        <p class="report-meta">${T(r,'meta')}</p>
-        <span class="report-tag">${T(r,'tag')}</span>
-      </div>
-      <div class="report-actions">
-        ${r.action==='PDF' ? `<button class="btn-secondary">${txt('reports.view')}</button><button class="btn-secondary">${txt('reports.pdf')}</button>` : `<button class="btn-secondary">${txt('reports.csv')}</button>`}
-      </div>
-    </div>
-  `).join('');
+  document.getElementById('deviceList').innerHTML = tanks.map(({ id }) => `
+    <div class="device-row"><div><h2 class="tank-name">${txt('device.box').replace('{tank}', names[id])}</h2>
+      <div class="tank-updated">${seen(id)}</div>${liveTanks.has(id) ? '' : `<p>${txt('dash.offlineStep')}</p>`}</div>${pill(liveTanks.has(id))}</div>`).join('');
 }
-
-function renderSettings(){
-  document.getElementById('settingsList').innerHTML = settings.map(s=>`
-    <div class="settings-item">
-      <div class="settings-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${s.icon}</svg></div>
-      <div><p class="settings-title">${T(s,'title')}</p><p class="settings-sub">${T(s,'sub')}</p></div>
-      <div class="settings-right">${currentLang==='ar' ? '‹' : '›'}</div>
-    </div>
-  `).join('');
-}
+document.getElementById('tanksGrid').addEventListener('click', e => {
+  const id = Number(e.target.closest('[data-details]')?.dataset.details);
+  if(!id) return;
+  switchSelectedTank(id);
+  goTo('dashboard');
+  document.getElementById('readingsHead').scrollIntoView();
+});
 
 /* ---------------- nav / interactivity ---------------- */
 /* Phone menu: the same pages as the sidebar, with its icons. */
-const TABS = { dashboard:'tab.home', ai:'tab.ai', alerts:'tab.alerts', history:'tab.history' };
-const MORE_PAGES = ['tanks', 'device', 'reports', 'settings', 'help'];
+const TABS = { dashboard:'tab.home', ai:'tab.ai', alerts:'tab.alerts', reports:'tab.reports' };
+const MORE_PAGES = ['tanks', 'device', 'settings', 'help'];
 const moreMenu = document.getElementById('moreMenu');
 function buildPhoneMenu(){
   const inSidebar = page => document.querySelector(`#navList [data-page="${page}"]`);
@@ -343,6 +322,20 @@ function buildPhoneMenu(){
 }
 buildPhoneMenu();
 
+/* The sidebar closes to icons only; the choice is kept (index.html reads it before the first paint). */
+function setSidebar(closed){
+  document.documentElement.classList.toggle('sidebar-closed', closed);
+  const button = document.getElementById('sidebarToggle'), label = txt(closed ? 'sidebar.open' : 'sidebar.close');
+  button.setAttribute('aria-expanded', !closed);
+  button.setAttribute('aria-label', label);
+  button.title = label;
+}
+const sidebarClosed = () => document.documentElement.classList.contains('sidebar-closed');
+document.getElementById('sidebarToggle').addEventListener('click', () => {
+  setSidebar(!sidebarClosed());
+  try{ localStorage.setItem('__aquayield_sidebar__', sidebarClosed() ? 'closed' : 'open'); }catch(e){}
+});
+
 /* The page is kept in the address (#alerts), so the phone's Back button works. */
 function showPage(){
   const wanted = location.hash.slice(1), page = document.getElementById('page-' + wanted) ? wanted : 'dashboard';
@@ -353,7 +346,7 @@ function showPage(){
   });
   document.getElementById('moreBtn').classList.toggle('active', MORE_PAGES.includes(page));
   renderAlertsPage();
-  renderHistory();
+  renderReports();
 }
 function goTo(page){
   if(moreMenu.open) moreMenu.close();
@@ -365,14 +358,6 @@ function goTo(page){
 window.addEventListener('popstate', showPage);
 document.querySelectorAll('[data-page]').forEach(n=>n.addEventListener('click', ()=>goTo(n.dataset.page)));
 document.querySelectorAll('[data-page-link]').forEach(n=>n.addEventListener('click', e=>{e.preventDefault(); goTo(n.dataset.pageLink);}));
-
-document.querySelectorAll('.tabs').forEach(tabgroup=>{
-  tabgroup.addEventListener('click', e=>{
-    const btn = e.target.closest('button'); if(!btn) return;
-    tabgroup.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
-  });
-});
 
 /* =========================================================================
    AQUALINK — receiving end of the real-time bridge from the 3D device
@@ -484,16 +469,13 @@ function renderConnection(){
 function checkConnection(){
   const silent = tanks.filter(t => liveTanks.has(t.id) && Date.now() - lastReadingAt[t.id] > OFFLINE_AFTER_MS);
   if(!silent.length) return;
-  silent.forEach(t => {
-    liveTanks.delete(t.id);
-    const time = clockTime(lastReadingAt[t.id]);
-    Object.assign(t, NO_DATA, { updated: `Today, ${time}`, updatedAr: `اليوم، ${time}` });
-  });
+  silent.forEach(t => liveTanks.delete(t.id));
+  saveLastSeen();
   if(!liveTanks.size) setSyncConnected(false);
   renderConnection();
   renderParams();
   renderAlertsPage();
-  renderHistory();
+  renderReports();
   renderTanks();
   if(typeof renderAiPanels === 'function') renderAiPanels();
 }
@@ -522,29 +504,17 @@ function applyReading(tankId, readingParams){
   lastReadingAt[tankId] = Date.now();
   setSyncConnected(true);
   recordHistory(tankId, readings);
-  logReading(tankId, readings);
   checkAlerts(tankId, readings);
-
-  // keep the Tanks overview + tank cards in sync regardless of which tank is on screen
-  const t = tanks.find(x => x.id === tankId);
-  if(t){
-    const worstThisTank = WaterQuality.worst(readings);
-    t.online = true; t.offline = false; t.updated = 'Just now'; t.updatedAr = 'الآن';
-    if(readingParams.temp !== undefined) t.temp = readingParams.temp.toFixed(1) + ' °C';
-    if(readingParams.do !== undefined) t.do = readingParams.do.toFixed(1) + ' mg/L';
-    t.health = worstThisTank === 'crit' ? 'Critical' : worstThisTank === 'warn' ? 'Warning' : 'Good';
-    t.warn = worstThisTank !== 'ok';
-  }
 
   // only touch the visible params/gauges when this reading is for the tank currently on screen
   if(tankId === selectedTankId){
     showTankReadings(tankId);
     renderParams();
     renderConnection();
-    renderHistory();
   }
   if(typeof renderTankOverview === 'function') wasOffline ? renderAiPanels() : renderTankOverview();   // a reading can arrive before that file has loaded
   renderAlertsPage();
+  renderReports();
   renderTanks();
 }
 
@@ -558,7 +528,6 @@ function switchSelectedTank(tankId, opts={}){
   renderConnection();
   renderParams();
   if(typeof renderTankOverview === 'function') renderTankOverview();
-  renderHistory();
   if(!opts.silent) AquaLink.send({ type:'tankSelect', tank: tankId });
 }
 
@@ -588,8 +557,8 @@ renderConnection();
 renderParams();
 renderAlertsPage();
 renderTanks();
-renderReports();
-renderSettings();
+showLanguage();
+setSidebar(sidebarClosed());
 
 let savedLang = 'en';
 try{ savedLang = localStorage.getItem('__aquayield_lang__') || 'en'; }catch(e){}

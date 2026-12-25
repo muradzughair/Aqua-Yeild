@@ -7,13 +7,13 @@ simulation, kept in sync in real time in the browser.
 ## Structure
 
 ```
-dashboard/            # Tank monitoring dashboard (charts, alerts, AI assistant)
+dashboard/            # Tank monitoring dashboard (readings, alerts, AI assistant)
   index.html
   css/styles.css
   img/logo.svg           # the logo, also used as the browser tab icon
   js/app.js
   js/alerts.js           # every problem seen: start, end, how long, steps
-  js/history.js          # saved readings and the charts
+  js/reports.js          # the log of finished alerts, summaries and old answers
   js/config.example.js  # template for the AI config — copy to config.js
   js/config.js           # NOT committed — your real Gemini API key goes here
   js/farm-profile.js     # the farm the AI advises: tanks, fish, equipment (edit this)
@@ -56,9 +56,10 @@ Like a real sensor box, the simulation also sends all readings every 5 seconds,
 with small natural changes around the slider values. These changes never cross a
 safe or critical limit by themselves; only the sliders do.
 
-The dashboard keeps its alerts (the last 100) and the readings of the last 24 hours
-in the browser, because there is no server yet. It saves them only while it is open,
-so the charts have gaps for the time it was closed.
+Finished alerts, daily summaries and old answers are listed on the Reports page: the
+last 100 alerts and the last 100 answers and summaries. They are kept in the browser,
+because there is no server yet, and nothing is recorded while the dashboard is closed.
+An answer moves to Reports when someone presses "Clear", or by itself the next day.
 
 ## AI assistant
 
