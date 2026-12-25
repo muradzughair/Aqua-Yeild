@@ -28,13 +28,13 @@ const I18N = {
     'nav.device':'Device Status', 'nav.tanks':'Tanks', 'nav.reports':'Reports', 'nav.settings':'Settings', 'nav.help':'Help &amp; Support',
     'sidebar.helpText':"Need help? We're here for you.", 'sidebar.contactSupport':'Contact Support',
     'topbar.tank1':'Tank 1', 'topbar.tank2':'Tank 2', 'topbar.tank3':'Tank 3',
-    'topbar.online':'Online', 'topbar.syncWaiting':'Waiting for device sim…', 'topbar.syncLinked':'Live-synced with device sim', 'topbar.userName':'Aqua Farmer',
+    'topbar.online':'Online', 'topbar.offline':'Offline', 'dash.oldData':'No data from the sensor box since {time}. The numbers below are old. Check the tank yourself.', 'topbar.syncWaiting':'Waiting for device sim…', 'topbar.syncLinked':'Live-synced with device sim', 'topbar.userName':'Aqua Farmer',
     'dash.title':'Dashboard', 'dash.subtitle':'Live overview of Tank 1.', 'dash.overallHealth':'Overall Tank Health',
     'dash.lastUpdated':'Last Updated', 'dash.deviceStatus':'Device Status', 'dash.liveParams':'Live Water Parameters',
     'dash.recentAlerts':'Recent Alerts', 'dash.viewAll':'View All', 'dash.quickOverview':'Quick Overview',
     'dash.avgDo':'Average DO (Today)', 'dash.avgPh':'Average pH (Today)', 'dash.avgTemp':'Water Temp (Avg)',
     'dash.healthGood':'All parameters are in safe range.', 'dash.healthAttention':'Attention needed on {tank} — check flagged parameters below.',
-    'dash.healthNoData':'No live readings for {tank} yet.',
+    'dash.healthNoData':'No live readings for {tank}.',
     'dash.safe':'Safe', 'dash.toxicPart':'Toxic part', 'dash.toxicUnknown':'needs pH, temperature and salinity',
     'ai.subtitle':'Barramundi expert for your tanks. It suggests; you decide.', 'ai.ask':'Ask the fish expert', 'ai.askBtn':'Ask',
     'ai.placeholder':'Ask about your tanks, fish or water…', 'ai.summaryBtn':'Daily summary', 'ai.logTitle':'Answers and alerts',
@@ -78,13 +78,13 @@ const I18N = {
     'nav.device':'حالة الجهاز', 'nav.tanks':'الخزانات', 'nav.reports':'التقارير', 'nav.settings':'الإعدادات', 'nav.help':'المساعدة والدعم',
     'sidebar.helpText':'هل تحتاج مساعدة؟ نحن هنا من أجلك.', 'sidebar.contactSupport':'تواصل مع الدعم',
     'topbar.tank1':'الخزان 1', 'topbar.tank2':'الخزان 2', 'topbar.tank3':'الخزان 3',
-    'topbar.online':'متصل', 'topbar.syncWaiting':'بانتظار محاكي الجهاز…', 'topbar.syncLinked':'مزامنة مباشرة مع محاكي الجهاز', 'topbar.userName':'مزارع الأحياء المائية',
+    'topbar.online':'متصل', 'topbar.offline':'غير متصل', 'dash.oldData':'لا توجد بيانات من صندوق المستشعرات منذ {time}. الأرقام أدناه قديمة. افحص الخزان بنفسك.', 'topbar.syncWaiting':'بانتظار محاكي الجهاز…', 'topbar.syncLinked':'مزامنة مباشرة مع محاكي الجهاز', 'topbar.userName':'مزارع الأحياء المائية',
     'dash.title':'لوحة التحكم', 'dash.subtitle':'نظرة مباشرة على الخزان 1.', 'dash.overallHealth':'الحالة العامة للخزان',
     'dash.lastUpdated':'آخر تحديث', 'dash.deviceStatus':'حالة الجهاز', 'dash.liveParams':'معايير المياه المباشرة',
     'dash.recentAlerts':'أحدث التنبيهات', 'dash.viewAll':'عرض الكل', 'dash.quickOverview':'نظرة سريعة',
     'dash.avgDo':'متوسط الأكسجين الذائب (اليوم)', 'dash.avgPh':'متوسط الأس الهيدروجيني (اليوم)', 'dash.avgTemp':'متوسط درجة حرارة الماء',
     'dash.healthGood':'جميع المعايير ضمن النطاق الآمن.', 'dash.healthAttention':'يلزم الانتباه في {tank} — تحقق من المعايير المُعلَّمة أدناه.',
-    'dash.healthNoData':'لا توجد قراءات مباشرة لـ {tank} بعد.',
+    'dash.healthNoData':'لا توجد قراءات مباشرة لـ {tank}.',
     'dash.safe':'الآمن', 'dash.toxicPart':'الجزء السام', 'dash.toxicUnknown':'يتطلب الحموضة والحرارة والملوحة',
     'ai.subtitle':'خبير أسماك الباراموندي لخزاناتك. هو يقترح وأنت تقرر.', 'ai.ask':'اسأل خبير الأسماك', 'ai.askBtn':'اسأل',
     'ai.placeholder':'اسأل عن خزاناتك أو أسماكك أو الماء…', 'ai.summaryBtn':'الملخص اليومي', 'ai.logTitle':'الإجابات والتنبيهات',
@@ -139,6 +139,7 @@ function applyLanguage(lang){
   });
 
   setSyncConnected(syncConnected);
+  renderConnection();
   updateTankHeading();
   updateHealthCard(selectedTankId);
   renderParams();
@@ -158,22 +159,24 @@ document.getElementById('langToggle').addEventListener('click', ()=>{
 /* Units, safe ranges and gauge scales come from shared/water-quality.js.
    "pos" is the gauge marker position (0-100), or null when it can't be placed. */
 const params = [
-  {key:'do',         name:'Dissolved Oxygen (DO)', nameAr:'الأكسجين الذائب (DO)', value:'6', icon:'drop', color:'#3b7dd8'},
-  {key:'ph',         name:'pH', nameAr:'الأس الهيدروجيني (pH)', value:'7.9', icon:'flask', color:'#7a5cff'},
-  {key:'temp',       name:'Temperature', nameAr:'درجة الحرارة', value:'28.4', icon:'therm', color:'#e04338'},
-  {key:'ammonia',    name:'Total Ammonia', nameAr:'الأمونيا الكلية', value:'0.15', icon:'vial', color:'#a05cff'},
-  {key:'turb',       name:'Turbidity (Cloudiness)', nameAr:'العكارة', value:'12', icon:'waves', color:'#12b3c9'},
-  {key:'salinity',   name:'Salinity', nameAr:'الملوحة', value:'40.5', icon:'salinity', color:'#d68910'},
-  {key:'waterlevel', name:'Water Level', nameAr:'مستوى الماء', value:'92', icon:'waterlevel', color:'#1a9c72'},
+  {key:'do',         name:'Dissolved Oxygen (DO)', nameAr:'الأكسجين الذائب (DO)', icon:'drop', color:'#3b7dd8'},
+  {key:'ph',         name:'pH', nameAr:'الأس الهيدروجيني (pH)', icon:'flask', color:'#7a5cff'},
+  {key:'temp',       name:'Temperature', nameAr:'درجة الحرارة', icon:'therm', color:'#e04338'},
+  {key:'ammonia',    name:'Total Ammonia', nameAr:'الأمونيا الكلية', icon:'vial', color:'#a05cff'},
+  {key:'turb',       name:'Turbidity (Cloudiness)', nameAr:'العكارة', icon:'waves', color:'#12b3c9'},
+  {key:'salinity',   name:'Salinity', nameAr:'الملوحة', icon:'salinity', color:'#d68910'},
+  {key:'waterlevel', name:'Water Level', nameAr:'مستوى الماء', icon:'waterlevel', color:'#1a9c72'},
 ];
 
 const alerts = [];   // filled by pushAlert() from live readings
 
+/* Filled by applyReading(). Until a tank sends data it is offline and shows no numbers. */
+const NO_DATA = { online:false, offline:true, health:'--', temp:'--', do:'--', warn:false };
 const tanks = [
-  {id:1, name:'Tank 1', nameAr:'الخزان 1', updated:'Today, 10:30 AM', updatedAr:'اليوم، 10:30 ص', online:true, health:'Good', temp:'28.4 °C', do:'6.0 mg/L', warn:false},
-  {id:2, name:'Tank 2', nameAr:'الخزان 2', updated:'Today, 10:28 AM', updatedAr:'اليوم، 10:28 ص', online:true, health:'Warning', temp:'31.2 °C', do:'5.4 mg/L', warn:true},
-  {id:3, name:'Tank 3', nameAr:'الخزان 3', updated:'Yesterday, 05:50 PM', updatedAr:'أمس، 05:50 م', online:false, health:'--', temp:'--', do:'--', warn:false, offline:true},
-];
+  {id:1, name:'Tank 1', nameAr:'الخزان 1'},
+  {id:2, name:'Tank 2', nameAr:'الخزان 2'},
+  {id:3, name:'Tank 3', nameAr:'الخزان 3'},
+].map(t => Object.assign(t, NO_DATA, { updated:'--', updatedAr:'--' }));
 
 const reports = [
   {type:'pdf', name:'Weekly Water Quality Summary', nameAr:'ملخص أسبوعي لجودة المياه', meta:'Oct 15 – Oct 21, 2023 · 2.4 MB', metaAr:'15 أكتوبر – 21 أكتوبر 2023 · 2.4 م.بايت', tag:'System Generated', tagAr:'تم إنشاؤه تلقائيًا', action:'PDF'},
@@ -398,19 +401,14 @@ let syncConnected = false;
 const paramByKey = {}; params.forEach(p => { paramByKey[p.key] = p; });
 
 /* Latest known readings per tank. `params` only holds what is on screen, so
-   switching tanks reloads it from here. Seeded from the demo data above. */
+   switching tanks reloads it from here. */
 const readingsByTank = {};
-tanks.forEach(t => {
-  const seed = {}, temp = parseFloat(t.temp), dox = parseFloat(t.do);
-  if(!isNaN(temp)) seed.temp = temp;
-  if(!isNaN(dox)) seed.do = dox;
-  readingsByTank[t.id] = seed;
-});
-Object.keys(paramByKey).forEach(key => { readingsByTank[selectedTankId][key] = parseFloat(paramByKey[key].value); });
+tanks.forEach(t => { readingsByTank[t.id] = {}; });
 
-/* Tanks that have sent real readings since this page opened, and what changed over time. */
+/* Tanks that are sending readings now, and what changed over time. */
 const liveTanks = new Set();
 const lastReadingAt = {};    // tankId -> time of the newest message from the device
+const OFFLINE_AFTER_MS = 20 * 1000;   // the device reports every 5 seconds
 const readingHistory = {};   // tankId -> [{ ts, readings }], oldest first
 const HISTORY_MS = 15 * 60 * 1000;
 function recordHistory(tankId, readings){
@@ -449,6 +447,38 @@ function setSyncConnected(v){
   text.textContent = v ? txt('topbar.syncLinked') : txt('topbar.syncWaiting');
 }
 
+/* Says whether the tank on screen is sending data, and warns when its numbers are old. */
+function renderConnection(){
+  const online = liveTanks.has(selectedTankId), last = lastReadingAt[selectedTankId];
+  const label = txt(online ? 'topbar.online' : 'topbar.offline');
+  document.getElementById('onlinePill').classList.toggle('off', !online);
+  document.getElementById('onlinePillText').textContent = label;
+  const device = document.getElementById('deviceOnline');
+  device.classList.toggle('online', online);
+  device.textContent = label;
+  const old = !online && last !== undefined, note = document.getElementById('oldDataNote');
+  note.hidden = !old;
+  if(old) note.textContent = txt('dash.oldData').replace('{time}', clockTime(last));
+  document.getElementById('paramsGrid').classList.toggle('old', old);
+}
+
+/* A tank that stops reporting goes offline, so nobody trusts old numbers. */
+function checkConnection(){
+  const silent = tanks.filter(t => liveTanks.has(t.id) && Date.now() - lastReadingAt[t.id] > OFFLINE_AFTER_MS);
+  if(!silent.length) return;
+  silent.forEach(t => {
+    liveTanks.delete(t.id);
+    const time = clockTime(lastReadingAt[t.id]);
+    Object.assign(t, NO_DATA, { updated: `Today, ${time}`, updatedAr: `اليوم، ${time}` });
+  });
+  if(!liveTanks.size) setSyncConnected(false);
+  renderConnection();
+  updateHealthCard(selectedTankId);
+  renderTanks();
+  if(typeof renderAiPanels === 'function') renderAiPanels();
+}
+setInterval(checkConnection, 1000);
+
 function updateHealthCard(tankId){
   const t = tanks.find(x => x.id === tankId);
   if(!t) return;
@@ -483,8 +513,9 @@ function logEvent(text, tankId){
   if(recentEvents.length > 30) recentEvents.length = 30;
 }
 
+function clockTime(ts){ return new Date(ts).toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' }); }
 function alertTime(){
-  const time = new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+  const time = clockTime(Date.now());
   return { time: `Today, ${time}`, timeAr: `اليوم، ${time}` };
 }
 function pushAlert(sev, tankId, text){
@@ -501,10 +532,17 @@ function resolveAlert(title){
 
 function applyReading(tankId, readingParams){
   const tankName = (TANK_NAME_BY_ID[tankId] || `Tank ${tankId}`);
-  const readings = Object.assign({}, readingsByTank[tankId], readingParams);
+  const before = readingsByTank[tankId] || {};
+  const readings = Object.assign({}, before, readingParams);
   readingsByTank[tankId] = readings;
+  const wasOffline = !liveTanks.has(tankId);
   liveTanks.add(tankId);
   lastReadingAt[tankId] = Date.now();
+  setSyncConnected(true);
+  if(wasOffline){
+    renderConnection();
+    if(typeof renderAiPanels === 'function') renderAiPanels();   // a reading can arrive before that file has loaded
+  }
   recordHistory(tankId, readings);
 
   // check every parameter: a pH or temperature change alone can make ammonia toxic
@@ -563,7 +601,7 @@ function applyReading(tankId, readingParams){
     showTankReadings(tankId);
     renderParams();
       updateHealthCard(tankId);
-    Object.keys(readingParams).forEach(key => flashParamCard(key));
+    Object.keys(readingParams).filter(key => readings[key] !== before[key]).forEach(key => flashParamCard(key));
   }
   // the alerts list covers every tank
   renderAlertsPage(document.querySelector('#alertSeg button.active')?.dataset.filter || 'all');
@@ -585,6 +623,7 @@ function switchSelectedTank(tankId, opts={}){
   selectedTankId = tankId;
   updateTankHeading();
   showTankReadings(tankId);
+  renderConnection();
   updateHealthCard(tankId);
   renderParams();
   renderAlertsPage();
@@ -597,7 +636,6 @@ document.getElementById('tankPicker').addEventListener('change', (e)=>{
 
 AquaLink.onMessage((msg)=>{
   if(!msg || !msg.type) return;
-  setSyncConnected(true);
   if(msg.type === 'sensorUpdate'){
     applyReading(msg.tank, msg.params);
   } else if(msg.type === 'tankSelect'){
@@ -614,6 +652,8 @@ AquaLink.onMessage((msg)=>{
 AquaLink.send({ type:'requestState' });
 
 /* init */
+renderConnection();
+updateHealthCard(selectedTankId);
 renderParams();
 renderAlertsPage();
 renderTanks();

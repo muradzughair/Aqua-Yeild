@@ -1,138 +1,103 @@
-  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
-
+  /* Same colours as the dashboard, so both pages feel like one product. */
   :root{
-    --bg-0:#07161A;
-    --bg-1:#0C2320;
-    --panel:#0F2A26;
-    --panel-line:#1E4A40;
-    --green:#33B47C;
-    --green-dim:#1F7A55;
-    --cyan:#7EE8D6;
-    --amber:#E8B75E;
-    --red:#E86A5E;
-    --ink:#EAF3EF;
-    --ink-dim:#93B0A9;
+    --card:#ffffff;
+    --line:#d9e2e6;
+    --teal:#0c828b;
+    --teal-soft:#d7f4f1;
+    --green:#1a9c72;
+    --amber:#d68910;
+    --red:#e04338;
+    --ink:#101828;
+    --ink-dim:#52606d;
+    --shadow:0 6px 20px rgba(16,24,40,0.10);
   }
-  *{box-sizing:border-box;}
+  *{ box-sizing:border-box; }
   html,body{
     margin:0; padding:0; width:100%; height:100%; overflow:hidden;
-    background: radial-gradient(120% 140% at 15% 0%, var(--bg-1) 0%, var(--bg-0) 55%, #030c0e 100%);
-    font-family:'Space Grotesk', sans-serif;
-    color:var(--ink);
+    background:#e9f0f2; color:var(--ink);
+    font-family:"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
-  #scene{ position:absolute; inset:0; cursor:grab; }
+  button{ font:inherit; }
+  :focus-visible{ outline:2px solid var(--teal); outline-offset:2px; }
+  #scene{ position:absolute; inset:0; cursor:grab; touch-action:none; }
   #scene.dragging{ cursor:grabbing; }
 
-  .veil{
-    position:absolute; inset:0; pointer-events:none;
-    box-shadow: inset 0 0 180px 40px rgba(3,10,11,0.75);
-  }
-
   header{
-    position:absolute; top:0; left:0; right:0;
+    position:absolute; top:0; left:0; right:0; padding:22px 24px; pointer-events:none;
     display:flex; align-items:flex-start; justify-content:space-between;
-    padding:26px 32px; pointer-events:none;
   }
-  .brand{ display:flex; flex-direction:column; gap:2px; }
-  .brand .mark{
-    font-size:12px; letter-spacing:.28em; color:var(--green);
-    font-family:'IBM Plex Mono', monospace; text-transform:uppercase;
-  }
-  .brand h1{ margin:2px 0 0; font-size:26px; font-weight:700; letter-spacing:.01em; }
-  .brand .sub{ font-size:12.5px; color:var(--ink-dim); margin-top:2px; max-width:340px; line-height:1.4; }
+  .brand .mark{ font-size:15px; font-weight:700; color:var(--teal); }
+  .hint{ font-size:12.5px; line-height:1.6; color:var(--ink-dim); text-align:right; }
+  .hint b{ color:var(--ink); font-weight:600; }
 
-  .hint{
-    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-dim);
-    text-align:right; line-height:1.7; letter-spacing:.02em;
-  }
-  .hint b{ color:var(--cyan); font-weight:500; }
-
-  #controls{
-    position:absolute; left:32px; bottom:28px;
-    display:flex; align-items:center; gap:14px;
-  }
+  #controls{ position:absolute; left:24px; bottom:24px; }
   .toggle{
-    display:flex; background:var(--panel); border:1px solid var(--panel-line);
-    border-radius:999px; padding:4px; gap:2px;
+    display:flex; gap:2px; padding:4px; border-radius:999px;
+    background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow);
   }
   .toggle button{
-    font-family:'IBM Plex Mono', monospace; font-size:11.5px; letter-spacing:.03em;
-    padding:8px 16px; border-radius:999px; border:none; cursor:pointer;
-    background:transparent; color:var(--ink-dim); transition:all .2s ease;
+    padding:8px 16px; border:none; border-radius:999px; cursor:pointer;
+    background:transparent; color:var(--ink-dim); font-size:13px; font-weight:600; transition:background .2s, color .2s;
   }
-  .toggle button.active{ background:var(--green-dim); color:#EFFFF7; }
+  .toggle button.active{ background:var(--teal); color:#fff; }
 
-  footer{
-    position:absolute; bottom:0; left:0; right:0;
-    text-align:center; padding:10px; font-family:'IBM Plex Mono', monospace;
-    font-size:10.5px; color:var(--ink-dim); letter-spacing:.05em; pointer-events:none;
-  }
-
-  @media (max-width: 760px){
-    header{ flex-direction:column; gap:14px; }
-    .hint{ text-align:left; }
-  }
-
-  /* ---------- sync status badge ---------- */
+  /* ---------- sync status + tank selector ---------- */
   #syncBadge{
-    position:absolute; top:26px; left:50%; transform:translateX(-50%);
-    display:flex; align-items:center; gap:7px;
-    background:rgba(9,26,23,0.85); border:1px solid var(--panel-line);
-    border-radius:999px; padding:6px 14px 6px 10px;
-    font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:.05em;
-    color:var(--ink-dim); z-index:15; backdrop-filter:blur(6px);
+    position:absolute; top:20px; left:50%; transform:translateX(-50%); z-index:15;
+    display:flex; align-items:center; gap:7px; padding:6px 14px; white-space:nowrap;
+    border-radius:999px; background:var(--card); border:1px solid var(--line); font-size:12.5px; color:var(--ink-dim);
   }
-  #syncBadge .sdot{ width:7px; height:7px; border-radius:999px; background:var(--amber); box-shadow:0 0 8px var(--amber); transition:all .3s ease; }
-  #syncBadge.connected .sdot{ background:var(--green); box-shadow:0 0 8px var(--green); }
-  #syncBadge.connected{ color:var(--cyan); }
+  #syncBadge .sdot{ width:8px; height:8px; border-radius:999px; background:var(--amber); }
+  #syncBadge.connected .sdot{ background:var(--green); }
 
-  /* ---------- tank selector ---------- */
-  #tankSelector{
-    position:absolute; top:78px; left:50%; transform:translateX(-50%);
-    display:flex; gap:8px; z-index:15;
-  }
+  #tankSelector{ position:absolute; top:64px; left:50%; transform:translateX(-50%); display:flex; gap:8px; z-index:15; }
   .tank-chip{
-    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.03em;
-    padding:8px 14px; border-radius:10px; cursor:pointer;
-    background:var(--panel); border:1px solid var(--panel-line); color:var(--ink-dim);
-    transition:all .2s ease; display:flex; align-items:center; gap:7px;
+    display:flex; align-items:center; gap:8px; padding:9px 16px; border-radius:10px; cursor:pointer; white-space:nowrap;
+    background:var(--card); border:1px solid var(--line); color:var(--ink-dim); font-size:13.5px; font-weight:600;
+    transition:background .2s, border-color .2s;
   }
-  .tank-chip .hdot{ width:6px; height:6px; border-radius:999px; background:var(--green); flex-shrink:0; }
+  .tank-chip .hdot{ width:8px; height:8px; border-radius:999px; background:var(--green); flex-shrink:0; }
   .tank-chip.warn .hdot{ background:var(--amber); }
   .tank-chip.crit .hdot{ background:var(--red); }
-  .tank-chip.active{ background:var(--green-dim); color:#EFFFF7; border-color:var(--green); }
-  .tank-chip:hover{ color:var(--ink); }
+  .tank-chip.active{ background:var(--teal-soft); border-color:var(--teal); color:var(--ink); }
+  .tank-chip:hover{ border-color:var(--teal); }
 
-  /* ---------- simulation control panel ---------- */
+  /* ---------- sensor sliders ---------- */
   #simPanel{
-    position:absolute; top:130px; right:24px; width:266px; z-index:15;
-    background:rgba(9,26,23,0.88); border:1px solid var(--panel-line); border-radius:14px;
-    padding:16px 16px 10px; backdrop-filter:blur(8px); box-shadow:0 16px 40px rgba(0,0,0,0.4);
-    max-height:calc(100vh - 154px); overflow-y:auto; box-sizing:border-box;
+    position:absolute; top:116px; right:24px; width:290px; z-index:15; padding:18px;
+    max-height:calc(100vh - 140px); overflow-y:auto;
+    background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow);
   }
-  #simPanel .panel-title{
-    font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase;
-    color:var(--green); margin-bottom:12px;
-  }
-  .slider-row{ margin-bottom:14px; }
-  .slider-row .srow-top{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; }
-  .slider-row label{ font-size:12.5px; color:var(--ink); font-weight:500; }
-  .slider-row .snote{ font-size:10.5px; color:var(--ink-dim); margin-top:7px; }
+  #simPanel .panel-title{ font-size:14px; font-weight:700; margin-bottom:14px; }
+  .slider-row{ margin-bottom:16px; }
+  .slider-row:last-child{ margin-bottom:0; }
+  .srow-top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .slider-row label{ font-size:13.5px; font-weight:500; }
+  .slider-row .snote{ font-size:12px; color:var(--ink-dim); margin-top:4px; }
   .slider-row .sval{
-    font-family:'IBM Plex Mono', monospace; font-size:12px; padding:1px 7px; border-radius:5px;
-    background:var(--panel-line); color:var(--cyan);
+    padding:2px 8px; border-radius:6px; font-size:13px; font-weight:600; font-variant-numeric:tabular-nums;
+    background:#e2f6ee; color:#0f6b4d;
   }
-  .slider-row .sval.warn{ background:rgba(232,183,94,0.22); color:var(--amber); }
-  .slider-row .sval.crit{ background:rgba(232,106,94,0.22); color:var(--red); }
+  .slider-row .sval.warn{ background:#fdf1dc; color:#8a4a05; }
+  .slider-row .sval.crit{ background:#fbe6e4; color:#b32c25; }
   .slider-row input[type=range]{
-    -webkit-appearance:none; width:100%; height:5px; border-radius:999px;
-    background:var(--panel-line); outline:none; cursor:pointer;
+    -webkit-appearance:none; appearance:none; display:block; width:100%; height:18px; margin:0; background:transparent; cursor:pointer;
   }
+  .slider-row input[type=range]::-webkit-slider-runnable-track{ height:6px; border-radius:999px; background:var(--track, var(--line)); }
+  .slider-row input[type=range]::-moz-range-track{ height:6px; border-radius:999px; background:var(--track, var(--line)); }
   .slider-row input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none; width:15px; height:15px; border-radius:50%;
-    background:var(--cyan); border:2px solid #07161A; cursor:pointer; margin-top:-1px;
-    box-shadow:0 0 6px rgba(126,232,214,0.7);
+    -webkit-appearance:none; width:16px; height:16px; margin-top:-5px; border-radius:50%;
+    background:#fff; border:3px solid var(--ink);
   }
   .slider-row input[type=range]::-moz-range-thumb{
-    width:15px; height:15px; border-radius:50%; background:var(--cyan); border:2px solid #07161A; cursor:pointer;
+    box-sizing:border-box; width:16px; height:16px; border-radius:50%; background:#fff; border:3px solid var(--ink);
+  }
+
+  @media (max-width:980px){ .hint{ display:none; } }
+  @media (max-width:760px){
+    header{ padding:14px 16px; }
+    #syncBadge{ top:44px; left:16px; transform:none; }
+    #tankSelector{ top:86px; left:16px; transform:none; }
+    #controls{ display:none; }
+    #simPanel{ top:auto; left:12px; right:12px; bottom:12px; width:auto; max-height:46vh; }
   }

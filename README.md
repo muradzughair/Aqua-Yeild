@@ -43,8 +43,15 @@ Then open:
 - `http://localhost:8000/dashboard/index.html`
 - `http://localhost:8000/simulation/index.html`
 
-in two tabs. Moving a slider in the simulation panel updates the
-dashboard live, and vice versa.
+in two tabs. Moving a slider in the simulation updates the dashboard live, and
+choosing a tank in one page selects it in the other.
+
+If a tank sends nothing for 20 seconds, the dashboard shows it as offline and
+marks its last numbers as old.
+
+Like a real sensor box, the simulation also sends all readings every 5 seconds,
+with small natural changes around the slider values. These changes never cross a
+safe or critical limit by themselves; only the sliders do.
 
 ## AI assistant
 

@@ -74,14 +74,16 @@ function trendText(tankId){
   const now = Date.now(), latest = samples[samples.length - 1];
   const start = samples.filter(x => now - x.ts >= AI_SETTINGS.trendMs).pop() || samples[0];
   const minutes = Math.max(1, Math.round((now - start.ts) / 60000));
+  // sensors wander a little all the time; only a real move is worth telling the AI
+  const moved = (k, atLeast) => Math.abs(start.readings[k] - latest.readings[k]) >= atLeast;
   const changes = Object.keys(FishExpert.NAMES)
-    .filter(k => k !== 'ammonia' && start.readings[k] !== undefined && start.readings[k] !== latest.readings[k])
+    .filter(k => k !== 'ammonia' && moved(k, (WaterQuality.LIMITS[k].safeMax - WaterQuality.LIMITS[k].safeMin) * 0.15))
     .map(k => `${FishExpert.NAMES[k].en} ${WaterQuality.format(k, start.readings[k])} -> ${WaterQuality.format(k, latest.readings[k])}`);
-  if(start.readings.ammonia !== latest.readings.ammonia){
+  if(moved('ammonia', 0.05)){
     changes.push(`total ammonia ${start.readings.ammonia} -> ${latest.readings.ammonia}`);
   }
   const span = `in the last ${Math.min(minutes, AI_SETTINGS.trendMs / 60000)} min`;
-  return changes.length ? `Changed ${span}: ${changes.join('; ')}` : `No change ${span}.`;
+  return changes.length ? `Changed ${span}: ${changes.join('; ')}` : `No real change ${span}.`;
 }
 
 function tankContext(tankId){

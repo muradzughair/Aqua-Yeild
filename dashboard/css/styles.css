@@ -170,6 +170,10 @@
     padding:6px 11px; border-radius:999px;
   }
   .status-pill .dot{ width:6px; height:6px; border-radius:999px; background: var(--green-600); }
+  .status-pill.off{ background:var(--red-100); color:var(--red-600); }
+  .status-pill.off .dot{ background:var(--red-600); }
+  .old-data-note{ margin:0 0 14px; padding:12px 16px; border-radius:10px; background:var(--red-100); color:var(--red-600); font-size:14px; font-weight:600; }
+  #paramsGrid.old{ opacity:.55; }
   .status-pill.sync-pill{ background:var(--ink-100); color:var(--ink-500); }
   .status-pill.sync-pill .dot{ background:var(--ink-400); }
   .status-pill.sync-pill.linked{ background:var(--teal-50); color:var(--teal-700); }
