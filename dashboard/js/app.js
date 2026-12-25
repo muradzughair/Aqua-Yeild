@@ -36,18 +36,21 @@ const I18N = {
     'dash.healthGood':'All parameters are in safe range.', 'dash.healthAttention':'Attention needed on {tank} — check flagged parameters below.',
     'dash.healthNoData':'No live readings for {tank} yet.',
     'dash.safe':'Safe', 'dash.toxicPart':'Toxic part', 'dash.toxicUnknown':'needs pH, temperature and salinity',
-    'dash.feedTitle':'Feeding Suggestion', 'dash.feedText':'Feed 1.2 kg of feed at 11:00 AM today.',
-    'dash.warnTitle':'Early-Warning Suggestion', 'dash.warnText':'Ammonia is rising. Check your filtration system.',
-    'ai.subtitle':'', 'ai.tabAll':'All Suggestions', 'ai.tabFeeding':'Feeding', 'ai.tabWarnings':'Early Warnings',
-    'ai.feedTitle':'Feeding Suggestion', 'ai.chipOptimization':'Optimization', 'ai.feedTime':'Today, 10:30 AM', 'ai.feedText':'Feed 1.2 kg of feed at 11:00 AM today.',
-    'ai.applySchedule':'Apply Schedule', 'ai.whyAmount':'Why this amount?',
-    'ai.warnTitle':'Early-Warning Suggestion', 'ai.chipAlert':'Alert', 'ai.warnTime':'Today, 09:15 AM',
-    'ai.warnText':'Ammonia is rising (+0.2 ppm). Check your filtration system and reduce feeding slightly.', 'ai.viewDetails':'View Details',
-    'ai.harvestTitle':'Harvest-Timing Forecast', 'ai.chipForecast':'Forecast', 'ai.harvestTime':'Yesterday, 06:00 PM',
-    'ai.bestTime':'Best time to harvest:', 'ai.harvestNote':'(High growth &amp; good market price)', 'ai.viewForecast':'View Forecast',
-    'ai.generalTitle':'General Recommendation', 'ai.generalTime':'May 16, 02:30 PM', 'ai.generalText':'Water quality is stable. Keep up the good work!',
+    'ai.subtitle':'Barramundi expert for your tanks. It suggests; you decide.', 'ai.ask':'Ask the fish expert', 'ai.askBtn':'Ask',
+    'ai.placeholder':'Ask about your tanks, fish or water…', 'ai.summaryBtn':'Daily summary', 'ai.logTitle':'Answers and alerts',
+    'ai.q.now':'What should I do right now?', 'ai.q.feed':'How much should I feed today?', 'ai.q.health':'Any health risk?', 'ai.q.explain':'Explain these readings',
+    'ai.usedToday':'AI used today:', 'ai.use.alert':'alerts', 'ai.use.question':'questions', 'ai.use.summary':'summary',
+    'ai.level.safe':'Safe', 'ai.level.warning':'Warning', 'ai.level.critical':'Critical', 'ai.level.unknown':'Unknown', 'ai.wholeFarm':'Whole farm',
+    'ai.problem':'What is wrong', 'ai.cause':'Likely cause', 'ai.answer':'Answer', 'ai.reason':'Why', 'ai.actions':'What to do now', 'ai.recheck':'Check again', 'ai.firstStep':'First step',
+    'ai.kind.alert':'Problem detected', 'ai.kind.summary':'Daily summary', 'ai.source.ai':'AI', 'ai.source.builtin':'Built-in steps',
+    'ai.thinking':'The AI is analysing…', 'ai.empty':'No answers yet.', 'ai.noProblems':'No problems detected.', 'ai.noDevice':'Waiting for live readings.',
+    'ai.outOfScope':'I can only help with your fish, tanks and water.',
+    'ai.err.nokey':'No AI key found. Add your Gemini key to dashboard/js/config.js.', 'ai.err.limit':"Today's AI limit for this is used up. It resets at midnight Pacific time.",
+    'ai.err.quota':'Google says the free limit is reached. Try again later.', 'ai.err.config':'Google rejected the request. Check the key and model name in dashboard/js/config.js.',
+    'ai.err.busy':'The AI service is busy. Try again in a few minutes.', 'ai.err.slow':'The AI took too long to answer. Try again in a few minutes.', 'ai.err.offline':'Could not reach the AI. Check the internet connection.',
+    'ai.err.badanswer':'The AI gave an unclear answer.', 'ai.err.minute':'Too many questions at once. Wait a minute and try again.',
     'alerts.subtitle':'Manage notifications and system anomalies.', 'alerts.all':'All Alerts', 'alerts.active':'Active', 'alerts.resolved':'Resolved', 'alerts.filter':'Filter',
-    'alerts.critical':'Critical', 'alerts.warning':'Warning', 'alerts.info':'Info',
+    'alerts.critical':'Critical', 'alerts.warning':'Warning', 'alerts.info':'Info', 'alerts.none':'No alerts.',
     'hist.subtitle':'Analyze water quality parameters over time.', 'hist.last30':'Last 30 Days', 'hist.last7':'Last 7 Days', 'hist.last90':'Last 90 Days',
     'hist.exportData':'Export Data', 'hist.parameters':'Parameters', 'hist.ammonia':'Total Ammonia', 'hist.do':'Dissolved Oxygen', 'hist.temp':'Temperature', 'hist.ph':'pH Level',
     'hist.chartType':'Chart Type', 'hist.line':'Line', 'hist.bar':'Bar', 'hist.ammoniaTrends':'Total Ammonia Trends', 'hist.optimalRange':'The safe level depends on pH, temperature and salinity',
@@ -82,18 +85,21 @@ const I18N = {
     'dash.healthGood':'جميع المعايير ضمن النطاق الآمن.', 'dash.healthAttention':'يلزم الانتباه في {tank} — تحقق من المعايير المُعلَّمة أدناه.',
     'dash.healthNoData':'لا توجد قراءات مباشرة لـ {tank} بعد.',
     'dash.safe':'الآمن', 'dash.toxicPart':'الجزء السام', 'dash.toxicUnknown':'يتطلب الحموضة والحرارة والملوحة',
-    'dash.feedTitle':'اقتراح تغذية', 'dash.feedText':'أطعم 1.2 كجم من العلف الساعة 11:00 صباحًا اليوم.',
-    'dash.warnTitle':'اقتراح إنذار مبكر', 'dash.warnText':'الأمونيا في ارتفاع. تحقق من نظام الترشيح لديك.',
-    'ai.subtitle':'رؤى قابلة للتنفيذ للخزان 1.', 'ai.tabAll':'كل الاقتراحات', 'ai.tabFeeding':'التغذية', 'ai.tabWarnings':'الإنذارات المبكرة',
-    'ai.feedTitle':'اقتراح تغذية', 'ai.chipOptimization':'تحسين', 'ai.feedTime':'اليوم، 10:30 ص', 'ai.feedText':'أطعم 1.2 كجم من العلف الساعة 11:00 صباحًا اليوم.',
-    'ai.applySchedule':'تطبيق الجدول', 'ai.whyAmount':'لماذا هذه الكمية؟',
-    'ai.warnTitle':'اقتراح إنذار مبكر', 'ai.chipAlert':'تنبيه', 'ai.warnTime':'اليوم، 09:15 ص',
-    'ai.warnText':'الأمونيا في ارتفاع (+0.2 جزء بالمليون). تحقق من نظام الترشيح وقلّل التغذية قليلًا.', 'ai.viewDetails':'عرض التفاصيل',
-    'ai.harvestTitle':'توقّع موعد الحصاد', 'ai.chipForecast':'توقّع', 'ai.harvestTime':'أمس، 06:00 م',
-    'ai.bestTime':'أفضل وقت للحصاد:', 'ai.harvestNote':'(نمو مرتفع وسعر سوق جيد)', 'ai.viewForecast':'عرض التوقّع',
-    'ai.generalTitle':'توصية عامة', 'ai.generalTime':'16 مايو، 02:30 م', 'ai.generalText':'جودة المياه مستقرة. استمر في العمل الجيد!',
+    'ai.subtitle':'خبير أسماك الباراموندي لخزاناتك. هو يقترح وأنت تقرر.', 'ai.ask':'اسأل خبير الأسماك', 'ai.askBtn':'اسأل',
+    'ai.placeholder':'اسأل عن خزاناتك أو أسماكك أو الماء…', 'ai.summaryBtn':'الملخص اليومي', 'ai.logTitle':'الإجابات والتنبيهات',
+    'ai.q.now':'ماذا أفعل الآن؟', 'ai.q.feed':'كم أُطعم الأسماك اليوم؟', 'ai.q.health':'هل يوجد خطر صحي؟', 'ai.q.explain':'اشرح هذه القراءات',
+    'ai.usedToday':'استخدام الذكاء الاصطناعي اليوم:', 'ai.use.alert':'تنبيهات', 'ai.use.question':'أسئلة', 'ai.use.summary':'ملخص',
+    'ai.level.safe':'آمن', 'ai.level.warning':'تحذير', 'ai.level.critical':'حرج', 'ai.level.unknown':'غير معروف', 'ai.wholeFarm':'المزرعة كاملة',
+    'ai.problem':'ما المشكلة', 'ai.cause':'السبب المحتمل', 'ai.answer':'الإجابة', 'ai.reason':'لماذا', 'ai.actions':'ماذا تفعل الآن', 'ai.recheck':'أعد الفحص', 'ai.firstStep':'الخطوة الأولى',
+    'ai.kind.alert':'تم رصد مشكلة', 'ai.kind.summary':'الملخص اليومي', 'ai.source.ai':'ذكاء اصطناعي', 'ai.source.builtin':'خطوات مدمجة',
+    'ai.thinking':'الذكاء الاصطناعي يحلل…', 'ai.empty':'لا توجد إجابات بعد.', 'ai.noProblems':'لم يتم رصد أي مشكلة.', 'ai.noDevice':'بانتظار القراءات المباشرة.',
+    'ai.outOfScope':'يمكنني المساعدة فقط في أسماكك وخزاناتك ومائك.',
+    'ai.err.nokey':'لا يوجد مفتاح. أضف مفتاح Gemini إلى الملف dashboard/js/config.js.', 'ai.err.limit':'انتهى الحد اليومي لهذا الاستخدام. يتجدد عند منتصف الليل بتوقيت المحيط الهادئ.',
+    'ai.err.quota':'تم بلوغ الحد المجاني من Google. حاول لاحقًا.', 'ai.err.config':'رفضت Google الطلب. تحقق من المفتاح واسم النموذج في dashboard/js/config.js.',
+    'ai.err.busy':'الخدمة مشغولة. حاول بعد بضع دقائق.', 'ai.err.slow':'استغرق الذكاء الاصطناعي وقتًا طويلًا. حاول بعد بضع دقائق.', 'ai.err.offline':'تعذر الوصول إلى الذكاء الاصطناعي. تحقق من الإنترنت.',
+    'ai.err.badanswer':'إجابة الذكاء الاصطناعي غير واضحة.', 'ai.err.minute':'أسئلة كثيرة في وقت واحد. انتظر دقيقة ثم حاول.',
     'alerts.subtitle':'إدارة الإشعارات وحالات الشذوذ في النظام.', 'alerts.all':'كل التنبيهات', 'alerts.active':'نشطة', 'alerts.resolved':'تم حلّها', 'alerts.filter':'تصفية',
-    'alerts.critical':'حرج', 'alerts.warning':'تحذير', 'alerts.info':'معلومة',
+    'alerts.critical':'حرج', 'alerts.warning':'تحذير', 'alerts.info':'معلومة', 'alerts.none':'لا توجد تنبيهات.',
     'hist.subtitle':'تحليل معايير جودة المياه عبر الزمن.', 'hist.last30':'آخر 30 يومًا', 'hist.last7':'آخر 7 أيام', 'hist.last90':'آخر 90 يومًا',
     'hist.exportData':'تصدير البيانات', 'hist.parameters':'المعايير', 'hist.ammonia':'الأمونيا الكلية', 'hist.do':'الأكسجين الذائب', 'hist.temp':'درجة الحرارة', 'hist.ph':'مستوى الأس الهيدروجيني',
     'hist.chartType':'نوع الرسم البياني', 'hist.line':'خطي', 'hist.bar':'أعمدة', 'hist.ammoniaTrends':'اتجاهات الأمونيا الكلية', 'hist.optimalRange':'يعتمد المستوى الآمن على الحموضة والحرارة والملوحة',
@@ -134,11 +140,11 @@ function applyLanguage(lang){
   updateTankHeading();
   updateHealthCard(selectedTankId);
   renderParams();
-  renderDashboardPanels();
   renderAlertsPage(document.querySelector('#alertSeg button.active')?.dataset.filter || 'all');
   renderTanks();
   renderReports();
   renderSettings();
+  if(typeof renderAiPanels === 'function') renderAiPanels();   // ai-assistant.js loads after this file
   try{ localStorage.setItem('__aquayield_lang__', lang); }catch(e){}
 }
 
@@ -159,12 +165,7 @@ const params = [
   {key:'waterlevel', name:'Water Level', nameAr:'مستوى الماء', value:'92', icon:'waterlevel', color:'#1a9c72'},
 ];
 
-const alerts = [
-  {sev:'critical', title:'High Ammonia', titleAr:'ارتفاع الأمونيا', sub:'Ammonia level is 0.75 mg/L', subAr:'مستوى الأمونيا 0.75 ملغ/لتر', time:'Today, 10:25 AM', timeAr:'اليوم، 10:25 ص', active:true},
-  {sev:'warning', title:'Low Dissolved Oxygen', titleAr:'انخفاض الأكسجين الذائب', sub:'DO level is 3.8 mg/L', subAr:'مستوى الأكسجين الذائب 3.8 ملغ/لتر', time:'Today, 09:15 AM', timeAr:'اليوم، 09:15 ص', active:true},
-  {sev:'warning', title:'High Temperature', titleAr:'ارتفاع درجة الحرارة', sub:'Temperature is 31.2 °C', subAr:'درجة الحرارة 31.2 °م', time:'Yesterday, 06:40 PM', timeAr:'أمس، 06:40 م', active:false},
-  {sev:'info', title:'Device Reconnected', titleAr:'إعادة اتصال الجهاز', sub:'Your device is back online', subAr:'جهازك متصل الآن بالإنترنت', time:'Yesterday, 05:20 PM', timeAr:'أمس، 05:20 م', active:false},
-];
+const alerts = [];   // filled by pushAlert() from live readings
 
 const tanks = [
   {id:1, name:'Tank 1', nameAr:'الخزان 1', updated:'Today, 10:30 AM', updatedAr:'اليوم، 10:30 ص', online:true, health:'Good', temp:'28.4 °C', do:'6.0 mg/L', warn:false},
@@ -257,19 +258,13 @@ function flashParamCard(key){
   setTimeout(()=> card.classList.remove('flash'), 900);
 }
 
-function renderDashboardPanels(){
-  document.getElementById('dashSugg').innerHTML = `
-    <div class="sugg-row">
-      <div class="row-icon" style="background:var(--teal-50); color:var(--teal-600);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l16 8-16 8V4Z"/></svg></div>
-      <div><p class="row-title">${txt('dash.feedTitle')}</p><p class="row-sub">${txt('dash.feedText')}</p></div>
-    </div>
-    <div class="sugg-row">
-      <div class="row-icon" style="background:var(--amber-100); color:var(--amber-600);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></div>
-      <div><p class="row-title">${txt('dash.warnTitle')}</p><p class="row-sub">${txt('dash.warnText')}</p></div>
-    </div>`;
-}
-
 function renderAlertsPage(filter='all'){
+  const active = alerts.filter(a=>a.active).length;
+  document.querySelector('.nav-badge').textContent = active;
+  document.querySelector('.nav-badge').hidden = !active;
+  document.querySelector('.icon-btn .ping').hidden = !active;
+  document.querySelector('#alertSeg [data-filter="all"] .count').textContent = alerts.length;
+  document.querySelector('#alertSeg [data-filter="active"] .count').textContent = active;
   let list = alerts;
   if(filter === 'active') list = alerts.filter(a=>a.active);
   if(filter === 'resolved') list = alerts.filter(a=>!a.active);
@@ -288,7 +283,7 @@ function renderAlertsPage(filter='all'){
         <span class="row-time">${T(a,'time')}</span>
       </div>
     </div>`;
-  }).join('');
+  }).join('') || `<p class="ai-note" style="padding:16px 20px;">${txt('alerts.none')}</p>`;
 }
 
 function renderTanks(){
@@ -366,12 +361,6 @@ document.querySelectorAll('.tabs').forEach(tabgroup=>{
     const btn = e.target.closest('button'); if(!btn) return;
     tabgroup.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
     btn.classList.add('active');
-    if(btn.dataset.tab){
-      const cat = btn.dataset.tab;
-      document.querySelectorAll('#page-ai .sugg-card').forEach(c=>{
-        c.style.display = (cat==='all' || c.dataset.cat===cat || (cat==='warnings' && c.dataset.cat==='warnings')) ? 'flex' : 'none';
-      });
-    }
   });
 });
 
@@ -417,6 +406,20 @@ tanks.forEach(t => {
 });
 Object.keys(paramByKey).forEach(key => { readingsByTank[selectedTankId][key] = parseFloat(paramByKey[key].value); });
 
+/* Tanks that have sent real readings since this page opened, and what changed over time. */
+const liveTanks = new Set();
+const readingHistory = {};   // tankId -> [{ ts, readings }], oldest first
+const HISTORY_MS = 15 * 60 * 1000;
+function recordHistory(tankId, readings){
+  const list = readingHistory[tankId] = readingHistory[tankId] || [], now = Date.now();
+  const last = list[list.length - 1];
+  // while a value is moving fast keep one sample a second, but never overwrite the first
+  if(list.length > 1 && now - last.ts < 1000) last.readings = readings;
+  else list.push({ ts: now, readings });
+  // keep one sample older than the window as the starting point
+  while(list.length > 2 && now - list[1].ts > HISTORY_MS) list.shift();
+}
+
 function showTankReadings(tankId){
   const readings = readingsByTank[tankId] || {};
   Object.keys(paramByKey).forEach(key => {
@@ -432,6 +435,7 @@ showTankReadings(selectedTankId);
 let alertUid = 1000;
 const alertState = {}; // `${tankId}:${key}` -> 'ok' | 'warn' | 'crit'
 const paramNames = { do:'Dissolved Oxygen', ph:'pH', temp:'Temperature', ammonia:'Ammonia', turb:'Turbidity', salinity:'Salinity', waterlevel:'Water Level' };
+const paramNamesAr = { do:'الأكسجين الذائب', ph:'الحموضة', temp:'درجة الحرارة', ammonia:'الأمونيا', turb:'العكارة', salinity:'الملوحة', waterlevel:'مستوى الماء' };
 
 function setSyncConnected(v){
   if(syncConnected !== v) logEvent(v ? 'Device simulator connected' : 'Device simulator disconnected');
@@ -476,10 +480,14 @@ function logEvent(text, tankId){
   if(recentEvents.length > 30) recentEvents.length = 30;
 }
 
-function pushAlert(sev, title, sub, tankId){
-  alerts.unshift({ sev, title, sub, time:'Just now', active:true, _uid: alertUid++ });
+function alertTime(){
+  const time = new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+  return { time: `Today, ${time}`, timeAr: `اليوم، ${time}` };
+}
+function pushAlert(sev, tankId, text){
+  alerts.unshift(Object.assign({ sev, active:true, _uid: alertUid++ }, text, alertTime()));
   if(alerts.length > 40) alerts.length = 40;
-  logEvent(`New ${sev} alert — ${title}: ${sub}`, tankId);
+  logEvent(`New ${sev} alert — ${text.title}: ${text.sub}`, tankId);
 }
 /* Marks every active alert with this title resolved; returns whether there was one. */
 function resolveAlert(title){
@@ -492,6 +500,8 @@ function applyReading(tankId, readingParams){
   const tankName = (TANK_NAME_BY_ID[tankId] || `Tank ${tankId}`);
   const readings = Object.assign({}, readingsByTank[tankId], readingParams);
   readingsByTank[tankId] = readings;
+  liveTanks.add(tankId);
+  recordHistory(tankId, readings);
 
   // check every parameter: a pH or temperature change alone can make ammonia toxic
   Object.keys(paramByKey).forEach(key=>{
@@ -501,6 +511,9 @@ function applyReading(tankId, readingParams){
     const valueText = key === 'ammonia'
       ? `Toxic ammonia is ${toxicAmmoniaText(readings)} (total ${WaterQuality.format(key, readings[key])} ${unit}, pH ${WaterQuality.format('ph', readings.ph)})`
       : `${paramNames[key]} reading is ${WaterQuality.format(key, readings[key])}${unit ? ' ' + unit : ''}`;
+    const valueTextAr = key === 'ammonia'
+      ? `الأمونيا السامة ${toxicAmmoniaText(readings)} (الكلية ${WaterQuality.format(key, readings[key])} ${unit})`
+      : `قراءة ${paramNamesAr[key]}: ${WaterQuality.format(key, readings[key])}${unit ? ' ' + unit : ''}`;
 
     const stateKey = tankId + ':' + key;
     const prevSev = alertState[stateKey] || 'ok';
@@ -512,14 +525,19 @@ function applyReading(tankId, readingParams){
     const flipped = sev !== 'ok' && prevSev !== 'ok' && resolveAlert(titleFor(isLow ? 'High' : 'Low'));
 
     if(sev !== 'ok' && (prevSev === 'ok' || flipped)){
-      pushAlert(sev === 'crit' ? 'critical' : 'warning', alertTitle, valueText, tankId);
+      pushAlert(sev === 'crit' ? 'critical' : 'warning', tankId, {
+        title: alertTitle, sub: valueText, subAr: valueTextAr,
+        titleAr: `${isLow ? 'انخفاض' : 'ارتفاع'} ${paramNamesAr[key]}${tankId!==1 ? ' — '+TANK_NAME_BY_ID_AR[tankId] : ''}`,
+      });
     } else if(sev === 'ok' && prevSev !== 'ok'){
       // a safe value no longer says which side it was on, so clear both
       ['Low','High'].map(titleFor).forEach(title => {
         if(resolveAlert(title)) logEvent(`Resolved — ${title} back to normal`, tankId);
       });
     } else if(sev !== 'ok' && sev !== prevSev){
-      // e.g. warn -> crit or crit -> warn: still worth telling the AI about
+      // e.g. warn -> crit or crit -> warn: update the open alert and tell the AI
+      const open = alerts.find(a => a.title === alertTitle && a.active);
+      if(open) Object.assign(open, { sev: sev === 'crit' ? 'critical' : 'warning', sub: valueText, subAr: valueTextAr }, alertTime());
       logEvent(`${label} severity changed ${prevSev} → ${sev} (${valueText})`, tankId);
     }
     alertState[stateKey] = sev;
@@ -540,8 +558,7 @@ function applyReading(tankId, readingParams){
   if(tankId === selectedTankId){
     showTankReadings(tankId);
     renderParams();
-    renderDashboardPanels();
-    updateHealthCard(tankId);
+      updateHealthCard(tankId);
     Object.keys(readingParams).forEach(key => flashParamCard(key));
   }
   // the alerts list covers every tank
@@ -566,7 +583,6 @@ function switchSelectedTank(tankId, opts={}){
   showTankReadings(tankId);
   updateHealthCard(tankId);
   renderParams();
-  renderDashboardPanels();
   renderAlertsPage();
   if(!opts.silent) AquaLink.send({ type:'tankSelect', tank: tankId });
 }
@@ -593,161 +609,8 @@ AquaLink.onMessage((msg)=>{
 // ask the simulation (if already open) to push its current readings immediately
 AquaLink.send({ type:'requestState' });
 
-/* =========================================================================
-   ASK AQUAYIELD AI — Groq-backed aquaculture expert.
-   The API key lives in js/config.js (git-ignored, local only) as
-   window.AQUAYIELD_AI_CONFIG. See js/config.example.js for the template.
-   There is no in-app field for it, so the end user of the dashboard can
-   never see or change it from the UI.
-
-   NOTE: even kept out of git, this key still ends up embedded in plain
-   text in the page once loaded in a browser. Anyone who opens this page
-   (view-source, devtools, etc.) can read it and use your quota. Fine for
-   a private prototype/demo running locally; for anything deployed
-   publicly, the request should go through a small backend that holds
-   the key server-side instead of the browser calling Groq directly.
-   ========================================================================= */
-const AI_CONFIG = window.AQUAYIELD_AI_CONFIG || { apiKey: '', model: 'openai/gpt-oss-120b' };
-// The real key now lives in js/config.js (git-ignored, local only).
-// See js/config.example.js for the template that IS committed.
-
-const aiQuestionEl = document.getElementById('aiQuestion');
-const aiAskBtn = document.getElementById('aiAskBtn');
-const aiLoadingEl = document.getElementById('aiLoading');
-const aiAnswerEl = document.getElementById('aiAnswer');
-
-document.querySelectorAll('.ai-quick-chip').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    aiQuestionEl.value = btn.dataset.prompt;
-    askAquaAI(btn.dataset.prompt);
-  });
-});
-aiAskBtn.addEventListener('click', ()=>{
-  const q = aiQuestionEl.value.trim();
-  if(q) askAquaAI(q);
-});
-aiQuestionEl.addEventListener('keydown', (e)=>{
-  if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); aiAskBtn.click(); }
-});
-
-function buildTankContext(){
-  const t = tanks.find(x => x.id === selectedTankId) || tanks[0];
-  const now = readingsByTank[selectedTankId] || {};
-  const status = { ok:'safe', warn:'warning', crit:'critical' };
-  const readings = params.map(p => {
-    const l = WaterQuality.LIMITS[p.key];
-    const value = p.value === '--' ? 'no reading' : `${p.value} ${l.unit}`.trim();
-    const state = status[WaterQuality.severity(p.key, now)] || 'unknown';
-    if(p.key === 'ammonia'){
-      return `- ${p.name}: ${value}; calculated toxic part (NH3-N): ${toxicAmmoniaText(now) || 'unknown'} — ${state} (safe range for the toxic part ${safeRangeText(p.key)})`;
-    }
-    return `- ${p.name}: ${value} — ${state} (safe range ${safeRangeText(p.key)})`;
-  }).join('\n');
-  const activeAlerts = alerts.filter(a => a.active).map(a => `- ${a.title}: ${a.sub}`).join('\n') || 'None';
-  const recent = recentEvents.slice(0, 12)
-    .map(e => `- ${e.text}${e.tank ? ' ['+e.tank+']' : ''}`)
-    .join('\n') || 'No changes logged yet this session.';
-  return `Tank: ${TANK_NAME_BY_ID[selectedTankId] || 'Tank ' + selectedTankId}
-Overall health: ${t ? t.health : 'Unknown'}
-Live sensor readings:
-${readings}
-Active alerts:
-${activeAlerts}
-Recent changes in the app (most recent first):
-${recent}`;
-}
-
-async function askAquaAI(question){
-  if(!AI_CONFIG.apiKey || AI_CONFIG.apiKey === 'PASTE_YOUR_GROQ_API_KEY_HERE'){
-    aiAnswerEl.textContent = 'No Groq API key configured. Set AI_CONFIG.apiKey near the bottom of the <script> in this file.';
-    aiAnswerEl.className = 'ai-answer show error';
-    return;
-  }
-  aiLoadingEl.classList.add('show');
-  aiAnswerEl.classList.remove('show', 'error');
-  aiAskBtn.disabled = true;
-
-  const systemPrompt = `You are a decision system for an aquaculture / RAS (recirculating aquaculture system) monitoring app in Aqaba, Jordan. You are given live sensor readings, active alerts, and a recent-changes log. Do NOT explain, do NOT teach, do NOT add caveats or background — the farmer needs an instant decision, not a lesson.
-
-Respond with ONLY a single compact JSON object, nothing else — no markdown, no code fences, no prose outside the JSON. Schema:
-{"severity":"critical|warning|ok","headline":"<max 10 words, the single most important fact right now>","actions":["<imperative action, max 8 words>", "...up to 4 max, ordered by priority, only if action is actually needed"]}
-If everything is fine, use severity "ok" and return an empty actions array. Never include markdown syntax, tables, or explanations inside the JSON string values.`;
-  const userPrompt = `${buildTankContext()}\n\nFarmer's question: ${question}`;
-
-  try{
-    const url = 'https://api.groq.com/openai/v1/chat/completions';
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${AI_CONFIG.apiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: AI_CONFIG.model,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt }
-        ],
-        temperature: 0.2,
-        response_format: { type: 'json_object' }
-      })
-    });
-
-    if(!res.ok){
-      const errBody = await res.text().catch(()=> '');
-      throw new Error(`Groq error ${res.status}: ${errBody.slice(0,200)}`);
-    }
-    const data = await res.json();
-    const raw = data.choices && data.choices[0] && data.choices[0].message
-      ? data.choices[0].message.content
-      : '';
-    if(!raw) throw new Error('No response content returned.');
-
-    renderAiDecision(raw);
-  }catch(err){
-    aiAnswerEl.textContent = 'Could not get a response: ' + err.message;
-    aiAnswerEl.className = 'ai-answer show error';
-  }finally{
-    aiLoadingEl.classList.remove('show');
-    aiAskBtn.disabled = false;
-  }
-}
-
-function renderAiDecision(raw){
-  let parsed;
-  try{
-    const cleaned = raw.trim().replace(/^```json\s*|^```\s*|```$/g, '');
-    parsed = JSON.parse(cleaned);
-  }catch(e){
-    aiAnswerEl.textContent = raw;
-    aiAnswerEl.className = 'ai-answer show';
-    return;
-  }
-  const sev = ['critical','warning','ok'].includes(parsed.severity) ? parsed.severity : 'ok';
-  const sevLabel = sev === 'critical' ? 'Critical' : sev === 'warning' ? 'Warning' : 'OK';
-  const headline = (parsed.headline || '').toString();
-  const actions = Array.isArray(parsed.actions) ? parsed.actions.slice(0,4) : [];
-
-  aiAnswerEl.innerHTML = `
-    <div class="ai-decision">
-      <div class="ai-decision-head">
-        <span class="ai-decision-badge ${sev}">${sevLabel}</span>
-      </div>
-      ${headline ? `<div class="ai-decision-headline">${escapeHtml(headline)}</div>` : ''}
-      ${actions.length ? `<ul class="ai-decision-actions">${actions.map(a => `<li>${escapeHtml(a)}</li>`).join('')}</ul>` : ''}
-    </div>`;
-  aiAnswerEl.className = 'ai-answer show';
-}
-
-function escapeHtml(s){
-  const d = document.createElement('div');
-  d.textContent = s;
-  return d.innerHTML;
-}
-
 /* init */
 renderParams();
-renderDashboardPanels();
 renderAlertsPage();
 renderTanks();
 renderReports();

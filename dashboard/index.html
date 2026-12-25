@@ -147,90 +147,30 @@
 
       <!-- ============ AI SUGGESTIONS ============ -->
       <section class="page" id="page-ai">
-        <div class="page-head"><h1 data-i18n="nav.ai">AI Suggestions</h1><p data-i18n="ai.subtitle">Actionable intelligence for Tank 1.</p></div>
+        <div class="page-head"><h1 data-i18n="nav.ai">AI Suggestions</h1><p data-i18n="ai.subtitle">Barramundi expert for your tanks. It suggests; you decide.</p></div>
 
         <div class="card ai-assist-card">
           <div class="ai-assist-head">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.5.4.6 1 .6 1.6V16h6v-.6c0-.6.1-1.2.6-1.6A6 6 0 0 0 12 3Z"/></svg>
-            <h3>Ask AquaYield AI</h3>
+            <h3 data-i18n="ai.ask">Ask the fish expert</h3>
+            <button class="btn-secondary" id="aiSummaryBtn" data-i18n="ai.summaryBtn">Daily summary</button>
           </div>
-
           <div class="ai-quick-row">
-            <button class="ai-quick-chip" data-prompt="Based on the current readings, what should I do right now?">What should I do right now?</button>
-            <button class="ai-quick-chip" data-prompt="Suggest a feeding schedule and amount for today given these conditions.">Feeding suggestion</button>
-            <button class="ai-quick-chip" data-prompt="Are these readings a sign of any disease or health risk I should watch for? Search the web for anything current and relevant.">Disease / health risk check</button>
-            <button class="ai-quick-chip" data-prompt="Based on current water quality trends and typical market conditions, when would be a good time to plan harvest?">Harvest timing</button>
+            <button class="ai-quick-chip" data-i18n="ai.q.now" data-prompt="Based on the current readings, what should I do right now?">What should I do right now?</button>
+            <button class="ai-quick-chip" data-i18n="ai.q.feed" data-prompt="How much should I feed this tank today, and at what times, given the current readings?">How much should I feed today?</button>
+            <button class="ai-quick-chip" data-i18n="ai.q.health" data-prompt="Do the current readings put the fish at any health risk I should watch for? What signs should I look for in the fish?">Any health risk?</button>
+            <button class="ai-quick-chip" data-i18n="ai.q.explain" data-prompt="Explain the current readings of this tank in simple words, and how they affect each other.">Explain these readings</button>
           </div>
-
           <div class="ai-ask-row">
-            <textarea id="aiQuestion" placeholder=""></textarea>
-            <button class="btn-primary" id="aiAskBtn">Ask</button>
+            <textarea id="aiQuestion" maxlength="1000"></textarea>
+            <button class="btn-primary" id="aiAskBtn" data-i18n="ai.askBtn">Ask</button>
           </div>
-
-          <div class="ai-loading" id="aiLoading"><span class="ai-spinner"></span> Thinking…</div>
-          <div class="ai-answer" id="aiAnswer"></div>
+          <p class="ai-note" id="aiNotice" role="status" hidden></p>
+          <p class="ai-note" id="aiUsage"></p>
         </div>
 
-        <div class="tabs">
-          <button class="active" data-tab="all" data-i18n="ai.tabAll">All Suggestions</button>
-          <button data-tab="feeding" data-i18n="ai.tabFeeding">Feeding</button>
-          <button data-tab="warnings" data-i18n="ai.tabWarnings">Early Warnings</button>
-        </div>
-
-        <div class="card sugg-card critical-tone" data-cat="warnings">
-          <div class="sugg-icon critical"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></div>
-          <div class="sugg-body">
-            <div class="sugg-title-row"><h4>Critical pH &amp; Oxygen Both Low</h4><span class="chip critical">Critical</span><span class="sugg-time">Today, 11:42 AM</span></div>
-            <p class="sugg-meta">Tank 1 · pH 6.1 (safe 7.5–8.3) · DO 3.2 mg/L (safe 5–8 mg/L)</p>
-            <ul class="action-list">
-              <li>Turn on backup aerators full flow now</li>
-              <li>Add pH buffer per dosing chart</li>
-              <li>Stop feeding until levels recover</li>
-              <li>Retest water in 30 min</li>
-            </ul>
-            <div class="sugg-actions"><button class="btn-primary" style="background:var(--red-600);">Mark Handled</button><button class="btn-secondary" style="background:#fff;">View Details</button></div>
-          </div>
-        </div>
-
-        <div class="card sugg-card" data-cat="feeding">
-          <div class="sugg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 8-16 8V4Z"/></svg></div>
-          <div class="sugg-body">
-            <div class="sugg-title-row"><h4 data-i18n="ai.feedTitle">Feeding Suggestion</h4><span class="chip" data-i18n="ai.chipOptimization">Optimization</span><span class="sugg-time" data-i18n="ai.feedTime">Today, 10:30 AM</span></div>
-            <ul class="action-list"><li data-i18n="ai.feedText">Feed 1.2 kg of feed at 11:00 AM today.</li></ul>
-            <div class="sugg-actions"><button class="btn-primary" data-i18n="ai.applySchedule">Apply Schedule</button><button class="btn-secondary" data-i18n="ai.whyAmount">Why this amount?</button></div>
-          </div>
-        </div>
-
-        <div class="card sugg-card alert-tone" data-cat="warnings">
-          <div class="sugg-icon warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></div>
-          <div class="sugg-body">
-            <div class="sugg-title-row"><h4 data-i18n="ai.warnTitle">Early-Warning Suggestion</h4><span class="chip" data-i18n="ai.chipAlert">Alert</span><span class="sugg-time" data-i18n="ai.warnTime">Today, 09:15 AM</span></div>
-            <p class="sugg-meta">Ammonia +0.2 ppm</p>
-            <ul class="action-list">
-              <li>Check filtration system</li>
-              <li>Reduce feeding slightly</li>
-            </ul>
-            <div class="sugg-actions"><button class="btn-secondary" style="background:#fff;" data-i18n="ai.viewDetails">View Details</button></div>
-          </div>
-        </div>
-
-        <div class="card sugg-card" data-cat="forecast">
-          <div class="sugg-icon forecast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
-          <div class="sugg-body">
-            <div class="sugg-title-row"><h4 data-i18n="ai.harvestTitle">Harvest-Timing Forecast</h4><span class="chip" data-i18n="ai.chipForecast">Forecast</span><span class="sugg-time" data-i18n="ai.harvestTime">Yesterday, 06:00 PM</span></div>
-            <p class="sugg-meta">High growth &amp; good market price</p>
-            <div class="harvest-window" style="margin-bottom:12px;">Plan harvest: May 25 – May 31, 2025</div>
-            <div class="sugg-actions"><button class="btn-secondary" data-i18n="ai.viewForecast">View Forecast</button></div>
-          </div>
-        </div>
-
-        <div class="card sugg-card" data-cat="general">
-          <div class="sugg-icon ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
-          <div class="sugg-body">
-            <div class="sugg-title-row"><h4 style="color:#12805c;" data-i18n="ai.generalTitle">General Recommendation</h4><span class="sugg-time" data-i18n="ai.generalTime">May 16, 02:30 PM</span></div>
-            <p class="sugg-text" style="margin:0;" data-i18n="ai.generalText">No action needed — water quality stable.</p>
-          </div>
-        </div>
+        <h2 class="section-title" data-i18n="ai.logTitle">Answers and alerts</h2>
+        <div id="aiLog" aria-live="polite"></div>
       </section>
 
       <!-- ============ ALERTS ============ -->
@@ -474,6 +414,9 @@
 
 <script src="../shared/water-quality.js"></script>
 <script src="js/config.js"></script>
+<script src="js/farm-profile.js"></script>
+<script src="js/fish-expert.js"></script>
 <script src="js/app.js"></script>
+<script src="js/ai-assistant.js"></script>
 </body>
 </html>

@@ -12,7 +12,10 @@ dashboard/            # Tank monitoring dashboard (charts, alerts, AI assistant)
   css/styles.css
   js/app.js
   js/config.example.js  # template for the AI config — copy to config.js
-  js/config.js           # NOT committed — your real Groq API key goes here
+  js/config.js           # NOT committed — your real Gemini API key goes here
+  js/farm-profile.js     # the farm the AI advises: tanks, fish, equipment (edit this)
+  js/fish-expert.js      # what the AI knows, its rules, and built-in emergency steps
+  js/ai-assistant.js     # Gemini calls, daily limits, automatic alerts, answers
 
 simulation/            # 3D device/tank mockup (Three.js)
   index.html
@@ -43,24 +46,31 @@ Then open:
 in two tabs. Moving a slider in the simulation panel updates the
 dashboard live, and vice versa.
 
-## AI assistant setup
+## AI assistant
 
-The dashboard's "Ask AquaYield AI" panel calls the Groq API directly from
-the browser. To use it locally:
+A barramundi expert that runs on Google Gemini. It only makes suggestions.
 
-1. Get a key at https://console.groq.com/keys
+1. Get a key at https://aistudio.google.com/apikey
 2. Copy `dashboard/js/config.example.js` to `dashboard/js/config.js`
-3. Paste your key into `dashboard/js/config.js`
+3. Paste your key into `dashboard/js/config.js` (git-ignored)
 
-`dashboard/js/config.js` is git-ignored, so your key never gets committed.
+How it works:
 
-**Important:** this calls Groq directly from client-side JavaScript, so
-even with the key kept out of git, anyone who opens the deployed page and
-looks at devtools/view-source can read the key straight out of the page
-and use your quota. That's acceptable for local development or a private
-prototype, but **do not deploy this dashboard publicly as-is** with a
-real key in `config.js` — first put the Groq call behind a small backend
-that holds the key server-side and proxies the request.
+- The dashboard checks every reading itself. It asks the AI only when a
+  critical reading lasts 10 seconds or a warning lasts 1 minute, and not again
+  for the same problem for 30 minutes unless it gets worse.
+- Built-in emergency steps appear at once, and stay if the AI is unavailable.
+- Daily limit: 10 alerts, 9 questions, 1 summary (`AI_SETTINGS`), to fit the
+  free plan's 20 requests a day. The count is kept per browser.
+- It works only while the dashboard is open, because there is no server yet.
+
+**Important:** the key is used from the browser, so anyone who can open the
+page can read it. Do not put this dashboard online until the Gemini call goes
+through a small server that holds the key. On Google's free plan, data you
+send may be used to improve their products.
+
+The safe ranges, knowledge and farm details are for a test farm. Have a
+fish-farm expert review them before using them with real fish.
 
 ## Before this cleanup
 
