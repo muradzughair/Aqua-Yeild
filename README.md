@@ -19,6 +19,9 @@ simulation/            # 3D device/tank mockup (Three.js)
   css/styles.css
   js/app.js
 
+shared/
+  water-quality.js        # safe ranges + toxic ammonia calculation, used by both pages
+
 _original_single_file_backup/   # old single-file versions, kept locally only
                                  # (git-ignored — see "Before this cleanup" below)
 ```

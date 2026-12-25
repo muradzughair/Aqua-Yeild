@@ -27,7 +27,7 @@ const I18N = {
     'nav.dashboard':'Dashboard', 'nav.ai':'AI Suggestions', 'nav.alerts':'Alerts', 'nav.history':'History &amp; Trends',
     'nav.device':'Device Status', 'nav.tanks':'Tanks', 'nav.reports':'Reports', 'nav.settings':'Settings', 'nav.help':'Help &amp; Support',
     'sidebar.helpText':"Need help? We're here for you.", 'sidebar.contactSupport':'Contact Support',
-    'topbar.tank1':'Tank 1', 'topbar.tank2':'Tank 2', 'topbar.tank3':'Tank 3', 'topbar.tank4':'Tank 4',
+    'topbar.tank1':'Tank 1', 'topbar.tank2':'Tank 2', 'topbar.tank3':'Tank 3',
     'topbar.online':'Online', 'topbar.syncWaiting':'Waiting for device sim…', 'topbar.syncLinked':'Live-synced with device sim', 'topbar.userName':'Aqua Farmer',
     'dash.title':'Dashboard', 'dash.subtitle':'Live overview of Tank 1.', 'dash.overallHealth':'Overall Tank Health',
     'dash.lastUpdated':'Last Updated', 'dash.deviceStatus':'Device Status', 'dash.liveParams':'Live Water Parameters',
@@ -35,6 +35,7 @@ const I18N = {
     'dash.avgDo':'Average DO (Today)', 'dash.avgPh':'Average pH (Today)', 'dash.avgTemp':'Water Temp (Avg)',
     'dash.healthGood':'All parameters are in safe range.', 'dash.healthAttention':'Attention needed on {tank} — check flagged parameters below.',
     'dash.healthNoData':'No live readings for {tank} yet.',
+    'dash.safe':'Safe', 'dash.toxicPart':'Toxic part', 'dash.toxicUnknown':'needs pH, temperature and salinity',
     'dash.feedTitle':'Feeding Suggestion', 'dash.feedText':'Feed 1.2 kg of feed at 11:00 AM today.',
     'dash.warnTitle':'Early-Warning Suggestion', 'dash.warnText':'Ammonia is rising. Check your filtration system.',
     'ai.subtitle':'', 'ai.tabAll':'All Suggestions', 'ai.tabFeeding':'Feeding', 'ai.tabWarnings':'Early Warnings',
@@ -48,9 +49,9 @@ const I18N = {
     'alerts.subtitle':'Manage notifications and system anomalies.', 'alerts.all':'All Alerts', 'alerts.active':'Active', 'alerts.resolved':'Resolved', 'alerts.filter':'Filter',
     'alerts.critical':'Critical', 'alerts.warning':'Warning', 'alerts.info':'Info',
     'hist.subtitle':'Analyze water quality parameters over time.', 'hist.last30':'Last 30 Days', 'hist.last7':'Last 7 Days', 'hist.last90':'Last 90 Days',
-    'hist.exportData':'Export Data', 'hist.parameters':'Parameters', 'hist.ammonia':'Ammonia (NH₃)', 'hist.do':'Dissolved Oxygen', 'hist.temp':'Temperature', 'hist.ph':'pH Level',
-    'hist.chartType':'Chart Type', 'hist.line':'Line', 'hist.bar':'Bar', 'hist.ammoniaTrends':'Ammonia (NH₃) Trends', 'hist.optimalRange':'Optimal range: 0 – 0.5 mg/L',
-    'hist.criticalLimit':'Critical Limit', 'hist.average':'Average', 'hist.minimum':'Minimum', 'hist.maximum':'Maximum', 'hist.stdDev':'Std. Dev',
+    'hist.exportData':'Export Data', 'hist.parameters':'Parameters', 'hist.ammonia':'Total Ammonia', 'hist.do':'Dissolved Oxygen', 'hist.temp':'Temperature', 'hist.ph':'pH Level',
+    'hist.chartType':'Chart Type', 'hist.line':'Line', 'hist.bar':'Bar', 'hist.ammoniaTrends':'Total Ammonia Trends', 'hist.optimalRange':'The safe level depends on pH, temperature and salinity',
+    'hist.average':'Average', 'hist.minimum':'Minimum', 'hist.maximum':'Maximum', 'hist.stdDev':'Std. Dev',
     'device.subtitle':"Power, connectivity, and hardware info for Tank 1's sensor box.", 'device.powerStatus':'Power Status', 'device.battery':'Battery 82%',
     'device.solarCharging':'☀️ Solar Charging', 'device.good':'Good', 'device.connStatus':'Connectivity Status', 'device.wifiConnected':'WiFi Connected',
     'device.signalStrength':'Signal Strength: <b>Strong</b>', 'device.dataCurrent':'Data is current', 'device.lastReboot':'Last Reboot',
@@ -72,7 +73,7 @@ const I18N = {
     'nav.dashboard':'لوحة التحكم', 'nav.ai':'اقتراحات الذكاء الاصطناعي', 'nav.alerts':'التنبيهات', 'nav.history':'السجل والاتجاهات',
     'nav.device':'حالة الجهاز', 'nav.tanks':'الخزانات', 'nav.reports':'التقارير', 'nav.settings':'الإعدادات', 'nav.help':'المساعدة والدعم',
     'sidebar.helpText':'هل تحتاج مساعدة؟ نحن هنا من أجلك.', 'sidebar.contactSupport':'تواصل مع الدعم',
-    'topbar.tank1':'الخزان 1', 'topbar.tank2':'الخزان 2', 'topbar.tank3':'الخزان 3', 'topbar.tank4':'الخزان 4',
+    'topbar.tank1':'الخزان 1', 'topbar.tank2':'الخزان 2', 'topbar.tank3':'الخزان 3',
     'topbar.online':'متصل', 'topbar.syncWaiting':'بانتظار محاكي الجهاز…', 'topbar.syncLinked':'مزامنة مباشرة مع محاكي الجهاز', 'topbar.userName':'مزارع الأحياء المائية',
     'dash.title':'لوحة التحكم', 'dash.subtitle':'نظرة مباشرة على الخزان 1.', 'dash.overallHealth':'الحالة العامة للخزان',
     'dash.lastUpdated':'آخر تحديث', 'dash.deviceStatus':'حالة الجهاز', 'dash.liveParams':'معايير المياه المباشرة',
@@ -80,6 +81,7 @@ const I18N = {
     'dash.avgDo':'متوسط الأكسجين الذائب (اليوم)', 'dash.avgPh':'متوسط الأس الهيدروجيني (اليوم)', 'dash.avgTemp':'متوسط درجة حرارة الماء',
     'dash.healthGood':'جميع المعايير ضمن النطاق الآمن.', 'dash.healthAttention':'يلزم الانتباه في {tank} — تحقق من المعايير المُعلَّمة أدناه.',
     'dash.healthNoData':'لا توجد قراءات مباشرة لـ {tank} بعد.',
+    'dash.safe':'الآمن', 'dash.toxicPart':'الجزء السام', 'dash.toxicUnknown':'يتطلب الحموضة والحرارة والملوحة',
     'dash.feedTitle':'اقتراح تغذية', 'dash.feedText':'أطعم 1.2 كجم من العلف الساعة 11:00 صباحًا اليوم.',
     'dash.warnTitle':'اقتراح إنذار مبكر', 'dash.warnText':'الأمونيا في ارتفاع. تحقق من نظام الترشيح لديك.',
     'ai.subtitle':'رؤى قابلة للتنفيذ للخزان 1.', 'ai.tabAll':'كل الاقتراحات', 'ai.tabFeeding':'التغذية', 'ai.tabWarnings':'الإنذارات المبكرة',
@@ -93,9 +95,9 @@ const I18N = {
     'alerts.subtitle':'إدارة الإشعارات وحالات الشذوذ في النظام.', 'alerts.all':'كل التنبيهات', 'alerts.active':'نشطة', 'alerts.resolved':'تم حلّها', 'alerts.filter':'تصفية',
     'alerts.critical':'حرج', 'alerts.warning':'تحذير', 'alerts.info':'معلومة',
     'hist.subtitle':'تحليل معايير جودة المياه عبر الزمن.', 'hist.last30':'آخر 30 يومًا', 'hist.last7':'آخر 7 أيام', 'hist.last90':'آخر 90 يومًا',
-    'hist.exportData':'تصدير البيانات', 'hist.parameters':'المعايير', 'hist.ammonia':'الأمونيا (NH₃)', 'hist.do':'الأكسجين الذائب', 'hist.temp':'درجة الحرارة', 'hist.ph':'مستوى الأس الهيدروجيني',
-    'hist.chartType':'نوع الرسم البياني', 'hist.line':'خطي', 'hist.bar':'أعمدة', 'hist.ammoniaTrends':'اتجاهات الأمونيا (NH₃)', 'hist.optimalRange':'النطاق الأمثل: 0 – 0.5 ملغ/لتر',
-    'hist.criticalLimit':'الحد الحرج', 'hist.average':'المتوسط', 'hist.minimum':'الحد الأدنى', 'hist.maximum':'الحد الأقصى', 'hist.stdDev':'الانحراف المعياري',
+    'hist.exportData':'تصدير البيانات', 'hist.parameters':'المعايير', 'hist.ammonia':'الأمونيا الكلية', 'hist.do':'الأكسجين الذائب', 'hist.temp':'درجة الحرارة', 'hist.ph':'مستوى الأس الهيدروجيني',
+    'hist.chartType':'نوع الرسم البياني', 'hist.line':'خطي', 'hist.bar':'أعمدة', 'hist.ammoniaTrends':'اتجاهات الأمونيا الكلية', 'hist.optimalRange':'يعتمد المستوى الآمن على الحموضة والحرارة والملوحة',
+    'hist.average':'المتوسط', 'hist.minimum':'الحد الأدنى', 'hist.maximum':'الحد الأقصى', 'hist.stdDev':'الانحراف المعياري',
     'device.subtitle':'معلومات الطاقة والاتصال والعتاد لصندوق مستشعرات الخزان 1.', 'device.powerStatus':'حالة الطاقة', 'device.battery':'البطارية 82٪',
     'device.solarCharging':'☀️ شحن بالطاقة الشمسية', 'device.good':'جيد', 'device.connStatus':'حالة الاتصال', 'device.wifiConnected':'متصل بشبكة WiFi',
     'device.signalStrength':'قوة الإشارة: <b>قوية</b>', 'device.dataCurrent':'البيانات محدّثة', 'device.lastReboot':'آخر إعادة تشغيل',
@@ -145,14 +147,16 @@ document.getElementById('langToggle').addEventListener('click', ()=>{
 });
 
 /* ---------------- data ---------------- */
+/* Units, safe ranges and gauge scales come from shared/water-quality.js.
+   "pos" is the gauge marker position (0-100), or null when it can't be placed. */
 const params = [
-  {key:'do',      name:'Dissolved Oxygen (DO)', nameAr:'الأكسجين الذائب (DO)', value:'6.5', unit:'mg/L', min:0, max:10, safeMin:5, safeMax:8, pos:65, icon:'drop', color:'#3b7dd8', range:'5 - 8 mg/L'},
-  {key:'ph',      name:'pH', nameAr:'الأس الهيدروجيني (pH)', value:'7.2', unit:'', min:0, max:14, safeMin:6.5, safeMax:8.5, pos:51, icon:'flask', color:'#7a5cff', range:'6.5 - 8.5'},
-  {key:'temp',    name:'Temperature', nameAr:'درجة الحرارة', value:'28.4', unit:'°C', min:15, max:40, safeMin:24, safeMax:30, pos:53, icon:'therm', color:'#e04338', range:'24 - 30 °C'},
-  {key:'ammonia', name:'Ammonia (NH₃)', nameAr:'الأمونيا (NH₃)', value:'0.15', unit:'mg/L', min:0, max:1, safeMin:0, safeMax:0.5, pos:30, icon:'vial', color:'#a05cff', range:'0 - 0.5 mg/L'},
-  {key:'turb',    name:'Turbidity (Cloudiness)', nameAr:'العكارة', value:'12', unit:'NTU', min:0, max:25, safeMin:0, safeMax:15, pos:48, icon:'waves', color:'#12b3c9', range:'0 - 25 NTU'},
-  {key:null,      name:'Salinity / Conductivity', nameAr:'الملوحة / التوصيلية', value:'1.2', unit:'mS/cm', min:0, max:2, safeMin:0.5, safeMax:2, pos:60, icon:'salinity', color:'#d68910', range:'0.5 - 2.0 mS/cm'},
-  {key:null,      name:'Water Level', nameAr:'مستوى الماء', value:'85', unit:'%', min:20, max:100, safeMin:20, safeMax:100, pos:82, icon:'waterlevel', color:'#1a9c72', range:'20 - 100 %'},
+  {key:'do',         name:'Dissolved Oxygen (DO)', nameAr:'الأكسجين الذائب (DO)', value:'6', icon:'drop', color:'#3b7dd8'},
+  {key:'ph',         name:'pH', nameAr:'الأس الهيدروجيني (pH)', value:'7.9', icon:'flask', color:'#7a5cff'},
+  {key:'temp',       name:'Temperature', nameAr:'درجة الحرارة', value:'28.4', icon:'therm', color:'#e04338'},
+  {key:'ammonia',    name:'Total Ammonia', nameAr:'الأمونيا الكلية', value:'0.15', icon:'vial', color:'#a05cff'},
+  {key:'turb',       name:'Turbidity (Cloudiness)', nameAr:'العكارة', value:'12', icon:'waves', color:'#12b3c9'},
+  {key:'salinity',   name:'Salinity', nameAr:'الملوحة', value:'40.5', icon:'salinity', color:'#d68910'},
+  {key:'waterlevel', name:'Water Level', nameAr:'مستوى الماء', value:'92', icon:'waterlevel', color:'#1a9c72'},
 ];
 
 const alerts = [
@@ -163,10 +167,9 @@ const alerts = [
 ];
 
 const tanks = [
-  {id:1, name:'Tank 1', nameAr:'الخزان 1', updated:'Today, 10:30 AM', updatedAr:'اليوم، 10:30 ص', online:true, health:'Good', temp:'28.4 °C', do:'6.5 mg/L', warn:false},
-  {id:2, name:'Tank 2', nameAr:'الخزان 2', updated:'Today, 10:28 AM', updatedAr:'اليوم، 10:28 ص', online:true, health:'Warning', temp:'31.2 °C', do:'5.8 mg/L', warn:true},
+  {id:1, name:'Tank 1', nameAr:'الخزان 1', updated:'Today, 10:30 AM', updatedAr:'اليوم، 10:30 ص', online:true, health:'Good', temp:'28.4 °C', do:'6.0 mg/L', warn:false},
+  {id:2, name:'Tank 2', nameAr:'الخزان 2', updated:'Today, 10:28 AM', updatedAr:'اليوم، 10:28 ص', online:true, health:'Warning', temp:'31.2 °C', do:'5.4 mg/L', warn:true},
   {id:3, name:'Tank 3', nameAr:'الخزان 3', updated:'Yesterday, 05:50 PM', updatedAr:'أمس، 05:50 م', online:false, health:'--', temp:'--', do:'--', warn:false, offline:true},
-  {id:4, name:'Tank 4', nameAr:'الخزان 4', updated:'Today, 09:40 AM', updatedAr:'اليوم، 09:40 ص', online:true, health:'Good', temp:'24.1 °C', do:'7.2 mg/L', warn:false},
 ];
 
 const reports = [
@@ -197,34 +200,55 @@ function alertIconSvg(sev){
   return '<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>';
 }
 
+/* gauge background: red / amber / green bands placed at the real limits */
+function gaugeGradient(l){
+  const at = v => ((v - l.gaugeMin) / (l.gaugeMax - l.gaugeMin)) * 100;
+  const red = 'var(--red-500)', amber = 'var(--amber-500)', green = 'var(--green-500)';
+  const bands = [];
+  let from = 0;
+  const band = (color, to) => { if(to > from) bands.push(`${color} ${from}% ${to}%`); from = Math.max(from, to); };
+  if(l.critMin !== undefined) band(red, at(l.critMin));
+  band(amber, at(l.safeMin));
+  band(green, at(l.safeMax));
+  band(amber, l.critMax !== undefined ? at(l.critMax) : 100);
+  band(red, 100);
+  return `linear-gradient(90deg, ${bands.join(', ')})`;
+}
+function safeRangeText(key){
+  const l = WaterQuality.LIMITS[key];
+  return `${l.safeMin} – ${l.safeMax}${l.unit ? ' ' + l.unit : ''}`;
+}
+/* "0.005 mg/L", or null when pH, temperature or salinity is missing */
+function toxicAmmoniaText(readings){
+  const v = WaterQuality.toxicAmmonia(readings);
+  return v === null ? null : `${v.toFixed(3)} mg/L`;
+}
+
 function renderParams(){
   const grid = document.getElementById('paramsGrid');
+  const readings = readingsByTank[selectedTankId] || {};
   grid.innerHTML = params.map(p => {
-    const sev = paramSeverity(p);
+    const l = WaterQuality.LIMITS[p.key];
+    const sev = WaterQuality.severity(p.key, readings);
     const cls = sev === 'crit' ? 'is-critical' : sev === 'warn' ? 'is-warning' : '';
+    const toxic = p.key === 'ammonia'
+      ? `<div class="param-note">${txt('dash.toxicPart')}: <b dir="ltr">${toxicAmmoniaText(readings) || ''}</b>${toxicAmmoniaText(readings) ? '' : txt('dash.toxicUnknown')}</div>`
+      : '';
     return `
-    <div class="card param-card ${cls}" data-key="${p.key||''}">
+    <div class="card param-card ${cls}" data-key="${p.key}">
       <span class="live-flag">LIVE</span>
       <div class="param-top">
         <div class="param-icon" style="background:${p.color}22; color:${p.color};">${icon(p.icon)}</div>
         <div class="param-name">${T(p,'name')}</div>
       </div>
-      <div class="param-value">${p.value}<span class="unit">${p.value === '--' ? '' : p.unit}</span></div>
-      <div class="gauge-track" style="background:linear-gradient(90deg, var(--green-500) 0 60%, var(--amber-500) 60% 82%, var(--red-500) 82% 100%);">
-        ${p.value === '--' ? '' : `<div class="gauge-marker" style="left:${p.pos}%;"></div>`}
+      <div class="param-value">${p.value}<span class="unit">${p.value === '--' ? '' : l.unit}</span></div>
+      ${toxic}
+      <div class="gauge-track" style="background:${gaugeGradient(l)};">
+        ${p.pos === null ? '' : `<div class="gauge-marker" style="left:${p.pos}%;"></div>`}
       </div>
-      <div class="gauge-range"><span>${p.range.split(' - ')[0] || p.range}</span><span>${p.range}</span></div>
+      <div class="gauge-range"><span>${txt('dash.safe')}${p.key === 'ammonia' ? ' (' + txt('dash.toxicPart') + ')' : ''}</span><span dir="ltr">${safeRangeText(p.key)}</span></div>
     </div>`;
   }).join('');
-}
-function paramSeverity(p){
-  if(p.value === '--' || p.value === undefined) return 'ok';
-  const v = parseFloat(p.value);
-  if(isNaN(v)) return 'ok';
-  if(v >= p.safeMin && v <= p.safeMax) return 'ok';
-  const span = p.safeMax - p.safeMin;
-  const dev = v < p.safeMin ? p.safeMin - v : v - p.safeMax;
-  return dev > span*0.2 ? 'crit' : 'warn';
 }
 function flashParamCard(key){
   const card = document.querySelector(`.param-card[data-key="${key}"]`);
@@ -380,7 +404,7 @@ const AquaLink = (() => {
 
 let selectedTankId = 1;
 let syncConnected = false;
-const paramByKey = {}; params.forEach(p => { if(p.key) paramByKey[p.key] = p; });
+const paramByKey = {}; params.forEach(p => { paramByKey[p.key] = p; });
 
 /* Latest known readings per tank. `params` only holds what is on screen, so
    switching tanks reloads it from here. Seeded from the demo data above. */
@@ -396,16 +420,18 @@ Object.keys(paramByKey).forEach(key => { readingsByTank[selectedTankId][key] = p
 function showTankReadings(tankId){
   const readings = readingsByTank[tankId] || {};
   Object.keys(paramByKey).forEach(key => {
-    const p = paramByKey[key], v = readings[key];
-    if(v === undefined){ p.value = '--'; return; }
-    p.value = formatVal(v, p);
-    p.pos = Math.max(0, Math.min(100, ((v - p.min) / (p.max - p.min)) * 100));
+    const p = paramByKey[key], v = readings[key], l = WaterQuality.LIMITS[key];
+    const judged = WaterQuality.judged(key, readings);
+    p.value = v === undefined ? '--' : WaterQuality.format(key, v);
+    p.pos = judged === null ? null
+      : Math.max(0, Math.min(100, ((judged - l.gaugeMin) / (l.gaugeMax - l.gaugeMin)) * 100));
   });
 }
+showTankReadings(selectedTankId);
 
 let alertUid = 1000;
 const alertState = {}; // `${tankId}:${key}` -> 'ok' | 'warn' | 'crit'
-const paramNames = { do:'Dissolved Oxygen', ph:'pH', temp:'Temperature', ammonia:'Ammonia', turb:'Turbidity' };
+const paramNames = { do:'Dissolved Oxygen', ph:'pH', temp:'Temperature', ammonia:'Ammonia', turb:'Turbidity', salinity:'Salinity', waterlevel:'Water Level' };
 
 function setSyncConnected(v){
   if(syncConnected !== v) logEvent(v ? 'Device simulator connected' : 'Device simulator disconnected');
@@ -414,13 +440,6 @@ function setSyncConnected(v){
   const text = document.getElementById('syncPillText');
   pill.classList.toggle('linked', v);
   text.textContent = v ? txt('topbar.syncLinked') : txt('topbar.syncWaiting');
-}
-
-function severityOf(value, safeMin, safeMax){
-  if(value >= safeMin && value <= safeMax) return 'ok';
-  const span = safeMax - safeMin;
-  const dev = value < safeMin ? safeMin - value : value - safeMax;
-  return dev > span*0.2 ? 'crit' : 'warn';
 }
 
 function updateHealthCard(tankId){
@@ -471,27 +490,29 @@ function resolveAlert(title){
 
 function applyReading(tankId, readingParams){
   const tankName = (TANK_NAME_BY_ID[tankId] || `Tank ${tankId}`);
-  let worstThisTank = 'ok';
+  const readings = Object.assign({}, readingsByTank[tankId], readingParams);
+  readingsByTank[tankId] = readings;
 
-  Object.keys(readingParams).forEach(key=>{
-    const p = paramByKey[key];
-    if(!p) return;
-    const v = readingParams[key];
-    const sev = severityOf(v, p.safeMin, p.safeMax);
-    if(sev === 'crit') worstThisTank = 'crit';
-    else if(sev === 'warn' && worstThisTank !== 'crit') worstThisTank = 'warn';
+  // check every parameter: a pH or temperature change alone can make ammonia toxic
+  Object.keys(paramByKey).forEach(key=>{
+    const sev = WaterQuality.severity(key, readings);
+    if(sev === null) return;
+    const unit = WaterQuality.LIMITS[key].unit;
+    const valueText = key === 'ammonia'
+      ? `Toxic ammonia is ${toxicAmmoniaText(readings)} (total ${WaterQuality.format(key, readings[key])} ${unit}, pH ${WaterQuality.format('ph', readings.ph)})`
+      : `${paramNames[key]} reading is ${WaterQuality.format(key, readings[key])}${unit ? ' ' + unit : ''}`;
 
     const stateKey = tankId + ':' + key;
     const prevSev = alertState[stateKey] || 'ok';
     const label = paramNames[key] || key;
     const titleFor = dir => `${dir} ${label}${tankId!==1 ? ' — '+tankName.split(' - ')[0] : ''}`;
-    const isLow = v < p.safeMin;
+    const isLow = WaterQuality.judged(key, readings) < WaterQuality.LIMITS[key].safeMin;
     const alertTitle = titleFor(isLow ? 'Low' : 'High');
     // a reading can jump straight from too low to too high (or back)
     const flipped = sev !== 'ok' && prevSev !== 'ok' && resolveAlert(titleFor(isLow ? 'High' : 'Low'));
 
     if(sev !== 'ok' && (prevSev === 'ok' || flipped)){
-      pushAlert(sev === 'crit' ? 'critical' : 'warning', alertTitle, `${label} reading is ${formatVal(v,p)}${p.unit}`, tankId);
+      pushAlert(sev === 'crit' ? 'critical' : 'warning', alertTitle, valueText, tankId);
     } else if(sev === 'ok' && prevSev !== 'ok'){
       // a safe value no longer says which side it was on, so clear both
       ['Low','High'].map(titleFor).forEach(title => {
@@ -499,15 +520,15 @@ function applyReading(tankId, readingParams){
       });
     } else if(sev !== 'ok' && sev !== prevSev){
       // e.g. warn -> crit or crit -> warn: still worth telling the AI about
-      logEvent(`${label} severity changed ${prevSev} → ${sev} (${formatVal(v,p)}${p.unit})`, tankId);
+      logEvent(`${label} severity changed ${prevSev} → ${sev} (${valueText})`, tankId);
     }
     alertState[stateKey] = sev;
-    (readingsByTank[tankId] = readingsByTank[tankId] || {})[key] = v;
   });
 
   // keep the Tanks overview + tank cards in sync regardless of which tank is on screen
   const t = tanks.find(x => x.id === tankId);
   if(t){
+    const worstThisTank = WaterQuality.worst(readings);
     t.online = true; t.offline = false; t.updated = 'Just now'; t.updatedAr = 'الآن';
     if(readingParams.temp !== undefined) t.temp = readingParams.temp.toFixed(1) + ' °C';
     if(readingParams.do !== undefined) t.do = readingParams.do.toFixed(1) + ' mg/L';
@@ -527,22 +548,16 @@ function applyReading(tankId, readingParams){
   renderAlertsPage(document.querySelector('#alertSeg button.active')?.dataset.filter || 'all');
   renderTanks();
 }
-function formatVal(v, p){
-  const decimals = p.key === 'ammonia' ? 2 : (p.key === 'turb' ? 1 : 1);
-  return (Math.round(v * Math.pow(10,decimals)) / Math.pow(10,decimals)).toString();
-}
 
-const TANK_NAME_BY_ID = { 1:'Tank 1', 2:'Tank 2', 3:'Tank 3', 4:'Tank 4' };
-const TANK_NAME_BY_ID_AR = { 1:'الخزان 1', 2:'الخزان 2', 3:'الخزان 3', 4:'الخزان 4' };
+const TANK_NAME_BY_ID = { 1:'Tank 1', 2:'Tank 2', 3:'Tank 3' };
+const TANK_NAME_BY_ID_AR = { 1:'الخزان 1', 2:'الخزان 2', 3:'الخزان 3' };
 
 function updateTankHeading(){
   const head = document.querySelector('#page-dashboard .page-head p');
   if(!head) return;
   const ar = currentLang === 'ar';
   const name = (ar ? TANK_NAME_BY_ID_AR : TANK_NAME_BY_ID)[selectedTankId] || 'Tank '+selectedTankId;
-  // Tank 4 has no linked simulation device in this prototype
-  const note = selectedTankId > 3 ? (ar ? ' (لا يوجد جهاز مباشر مرتبط)' : ' (no live device linked)') : '';
-  head.textContent = `${ar ? 'نظرة مباشرة على' : 'Live overview of'} ${name}${note}.`;
+  head.textContent = `${ar ? 'نظرة مباشرة على' : 'Live overview of'} ${name}.`;
 }
 
 function switchSelectedTank(tankId, opts={}){
@@ -617,7 +632,17 @@ aiQuestionEl.addEventListener('keydown', (e)=>{
 
 function buildTankContext(){
   const t = tanks.find(x => x.id === selectedTankId) || tanks[0];
-  const readings = params.map(p => `- ${p.name}: ${p.value === '--' ? 'no reading' : p.value + p.unit} (safe range ${p.range})`).join('\n');
+  const now = readingsByTank[selectedTankId] || {};
+  const status = { ok:'safe', warn:'warning', crit:'critical' };
+  const readings = params.map(p => {
+    const l = WaterQuality.LIMITS[p.key];
+    const value = p.value === '--' ? 'no reading' : `${p.value} ${l.unit}`.trim();
+    const state = status[WaterQuality.severity(p.key, now)] || 'unknown';
+    if(p.key === 'ammonia'){
+      return `- ${p.name}: ${value}; calculated toxic part (NH3-N): ${toxicAmmoniaText(now) || 'unknown'} — ${state} (safe range for the toxic part ${safeRangeText(p.key)})`;
+    }
+    return `- ${p.name}: ${value} — ${state} (safe range ${safeRangeText(p.key)})`;
+  }).join('\n');
   const activeAlerts = alerts.filter(a => a.active).map(a => `- ${a.title}: ${a.sub}`).join('\n') || 'None';
   const recent = recentEvents.slice(0, 12)
     .map(e => `- ${e.text}${e.tank ? ' ['+e.tank+']' : ''}`)

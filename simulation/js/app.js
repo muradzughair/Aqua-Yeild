@@ -35,40 +35,26 @@ const AquaLink = (() => {
 })();
 
 /* ---------- shared tank + parameter model ---------- */
-const SAFE_RANGES = {
-  do:      { min:5,    max:8,   unit:'mg/L' },
-  ph:      { min:6.5,  max:8.5, unit:'' },
-  temp:    { min:24,   max:30,  unit:'°C' },
-  ammonia: { min:0,    max:0.5, unit:'mg/L' },
-  turb:    { min:0,    max:15,  unit:'NTU' },
-};
+/* Safe ranges come from shared/water-quality.js, the same file the dashboard uses. */
 const SLIDER_DEFS = [
-  { key:'do',      label:'Dissolved Oxygen', min:0,  max:15, step:0.1  },
-  { key:'ph',      label:'pH',               min:0,  max:14, step:0.1  },
-  { key:'temp',    label:'Temperature',      min:10, max:40, step:0.1  },
-  { key:'ammonia', label:'Ammonia (NH₃)',    min:0,  max:2,  step:0.01 },
-  { key:'turb',    label:'Turbidity',        min:0,  max:30, step:0.5  },
+  { key:'do',         label:'Dissolved Oxygen', min:0,  max:15,  step:0.1  },
+  { key:'ph',         label:'pH',               min:0,  max:14,  step:0.1  },
+  { key:'temp',       label:'Temperature',      min:10, max:40,  step:0.1  },
+  { key:'ammonia',    label:'Total Ammonia',    min:0,  max:2,   step:0.01 },
+  { key:'turb',       label:'Turbidity',        min:0,  max:30,  step:0.5  },
+  { key:'salinity',   label:'Salinity',         min:0,  max:50,  step:0.5  },
+  { key:'waterlevel', label:'Water Level',      min:0,  max:100, step:1    },
 ];
 const TANKS = [
-  { id:1, name:'Tank 1',     x:-11, params:{ do:6.5, ph:7.2, temp:28.4, ammonia:0.15, turb:12 } },
-  { id:2, name:'Tank 2',  x:0,   params:{ do:5.8, ph:7.0, temp:31.2, ammonia:0.30, turb:10 } },
-  { id:3, name:'Tank 3',   x:11,  params:{ do:7.0, ph:7.4, temp:25.0, ammonia:0.10, turb:8  } },
+  { id:1, name:'Tank 1', x:-11, params:{ do:6.0, ph:7.9, temp:28.4, ammonia:0.15, turb:12, salinity:40.5, waterlevel:92 } },
+  { id:2, name:'Tank 2', x:0,   params:{ do:5.4, ph:7.8, temp:31.2, ammonia:0.30, turb:10, salinity:41,   waterlevel:88 } },
+  { id:3, name:'Tank 3', x:11,  params:{ do:6.1, ph:8.0, temp:27.5, ammonia:0.10, turb:8,  salinity:40.5, waterlevel:95 } },
 ];
 let activeTank = 0;
 
 function tankHealth(t){
-  let worst = 'good';
-  Object.keys(SAFE_RANGES).forEach(k=>{
-    const r = SAFE_RANGES[k], v = t.params[k];
-    if(v < r.min || v > r.max){
-      const span = r.max - r.min;
-      const dev = v < r.min ? r.min - v : v - r.max;
-      const sev = dev > span*0.2 ? 'crit' : 'warn';
-      if(sev === 'crit') worst = 'crit';
-      else if(sev === 'warn' && worst !== 'crit') worst = 'warn';
-    }
-  });
-  return worst;
+  const worst = WaterQuality.worst(t.params);
+  return worst === 'ok' ? 'good' : worst;
 }
 
 const scene = new THREE.Scene();
@@ -432,16 +418,18 @@ function renderSliders(){
     <div class="slider-row" data-key="${d.key}">
       <div class="srow-top">
         <label>${d.label}</label>
-        <span class="sval" id="sval-${d.key}">${val}${SAFE_RANGES[d.key].unit}</span>
+        <span class="sval" id="sval-${d.key}"></span>
       </div>
       <input type="range" id="slide-${d.key}" min="${d.min}" max="${d.max}" step="${d.step}" value="${val}">
+      ${d.key === 'ammonia' ? '<div class="snote" id="toxicNote"></div>' : ''}
     </div>`;
   }).join('');
+  updateSliderReadouts();
   SLIDER_DEFS.forEach(d=>{
     document.getElementById('slide-'+d.key).addEventListener('input', (e)=>{
       const v = parseFloat(e.target.value);
       TANKS[activeTank].params[d.key] = v;
-      updateSliderReadout(d.key, v);
+      updateSliderReadouts();
       applyProbeTipFeedback();
       refreshTankLabel(activeTank);
       renderTankChips();
@@ -450,29 +438,27 @@ function renderSliders(){
   });
 }
 
-function updateSliderReadout(key, val){
-  const el = document.getElementById('sval-'+key);
-  if(!el) return;
-  const r = SAFE_RANGES[key];
-  el.textContent = (Math.round(val*100)/100) + r.unit;
-  el.classList.remove('warn','crit');
-  if(val < r.min || val > r.max){
-    const span = r.max - r.min, dev = val < r.min ? r.min-val : val-r.max;
-    el.classList.add(dev > span*0.2 ? 'crit' : 'warn');
-  }
+/* refreshes every row, because pH, temperature and salinity change how toxic ammonia is */
+function updateSliderReadouts(){
+  const p = TANKS[activeTank].params;
+  SLIDER_DEFS.forEach(({ key }) => {
+    const el = document.getElementById('sval-'+key);
+    el.textContent = WaterQuality.format(key, p[key]) + WaterQuality.LIMITS[key].unit;
+    const sev = WaterQuality.severity(key, p);
+    el.classList.toggle('warn', sev === 'warn');
+    el.classList.toggle('crit', sev === 'crit');
+  });
+  document.getElementById('toxicNote').textContent = `Toxic part: ${WaterQuality.toxicAmmonia(p).toFixed(3)} mg/L`;
 }
 
 function applyProbeTipFeedback(){
   const p = TANKS[activeTank].params;
   const map = { DO:'do', pH:'ph', Temp:'temp', Ammonia:'ammonia', Turb:'turb' };
   Object.keys(map).forEach(tipKey=>{
-    const pk = map[tipKey], r = SAFE_RANGES[pk], v = p[pk];
     const tip = probeTips[tipKey];
     if(!tip) return;
-    const unsafe = v < r.min || v > r.max;
-    const span = r.max - r.min, dev = v < r.min ? r.min-v : v-r.max;
-    const crit = unsafe && dev > span*0.2;
-    const hex = crit ? 0xE86A5E : (unsafe ? 0xE8B75E : tipColors[tipKey]);
+    const sev = WaterQuality.severity(map[tipKey], p);
+    const hex = sev === 'crit' ? 0xE86A5E : (sev === 'warn' ? 0xE8B75E : tipColors[tipKey]);
     tip.material.color.setHex(hex);
     tip.material.emissive.setHex(hex);
   });

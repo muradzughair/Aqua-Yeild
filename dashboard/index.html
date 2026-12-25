@@ -81,7 +81,6 @@
           <option data-i18n="topbar.tank1">Tank 1</option>
           <option data-i18n="topbar.tank2">Tank 2</option>
           <option data-i18n="topbar.tank3">Tank 3</option>
-          <option data-i18n="topbar.tank4">Tank 4</option>
         </select>
         <span class="status-pill"><span class="dot"></span> <span data-i18n="topbar.online">Online</span></span>
         <span class="status-pill sync-pill" id="syncPill"><span class="dot"></span> <span id="syncPillText" data-i18n="topbar.syncWaiting">Waiting for device sim…</span></span>
@@ -182,7 +181,7 @@
           <div class="sugg-icon critical"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></div>
           <div class="sugg-body">
             <div class="sugg-title-row"><h4>Critical pH &amp; Oxygen Both Low</h4><span class="chip critical">Critical</span><span class="sugg-time">Today, 11:42 AM</span></div>
-            <p class="sugg-meta">Tank 1 · pH 6.1 (safe 6.5–8.5) · DO 3.2 mg/L (safe 5–8 mg/L)</p>
+            <p class="sugg-meta">Tank 1 · pH 6.1 (safe 7.5–8.3) · DO 3.2 mg/L (safe 5–8 mg/L)</p>
             <ul class="action-list">
               <li>Turn on backup aerators full flow now</li>
               <li>Add pH buffer per dosing chart</li>
@@ -278,7 +277,7 @@
           <div>
             <div class="card hist-side" style="margin-bottom:16px;">
               <h4 data-i18n="hist.parameters">Parameters</h4>
-              <label class="param-check"><input type="checkbox" checked> <span data-i18n="hist.ammonia">Ammonia (NH₃)</span> <span class="dot-sw" style="background:#e04338;"></span></label>
+              <label class="param-check"><input type="checkbox" checked> <span data-i18n="hist.ammonia">Total Ammonia</span> <span class="dot-sw" style="background:#e04338;"></span></label>
               <label class="param-check"><input type="checkbox"> <span data-i18n="hist.do">Dissolved Oxygen</span> <span class="dot-sw" style="background:#3b7dd8;"></span></label>
               <label class="param-check"><input type="checkbox"> <span data-i18n="hist.temp">Temperature</span> <span class="dot-sw" style="background:#d68910;"></span></label>
               <label class="param-check"><input type="checkbox"> <span data-i18n="hist.ph">pH Level</span> <span class="dot-sw" style="background:#1a9c72;"></span></label>
@@ -294,7 +293,7 @@
 
           <div class="card chart-card">
             <div class="chart-head">
-              <div><h3 data-i18n="hist.ammoniaTrends">Ammonia (NH₃) Trends</h3><div class="sub" data-i18n="hist.optimalRange">Optimal range: 0 – 0.5 mg/L</div></div>
+              <div><h3 data-i18n="hist.ammoniaTrends">Total Ammonia Trends</h3><div class="sub" data-i18n="hist.optimalRange">The safe level depends on pH, temperature and salinity</div></div>
               <div class="range-seg">
                 <button>1D</button><button>7D</button><button class="active">30D</button><button>90D</button>
               </div>
@@ -310,9 +309,6 @@
                   <stop offset="100%" stop-color="#e04338" stop-opacity="0"/>
                 </linearGradient>
               </defs>
-              <line x1="0" y1="70" x2="720" y2="70" stroke="#f4a5a0" stroke-dasharray="4 4"/>
-              <text x="700" y="64" font-size="10" fill="#e04338" text-anchor="end" data-i18n="hist.criticalLimit">Critical Limit</text>
-              <rect x="0" y="70" width="720" height="130" fill="#1a9c72" opacity="0.05"/>
               <polygon points="0,190 0,182 60,168 120,158 180,140 240,120 300,108 360,98 420,92 480,80 540,66 600,58 660,54 720,56 720,200 0,200"
                 fill="url(#fillBad)"/>
               <polyline points="0,182 60,168 120,158 180,140 240,120 300,108 360,98 420,92 480,80 540,66 600,58 660,54 720,56"
@@ -476,6 +472,7 @@
   </div>
 </div>
 
+<script src="../shared/water-quality.js"></script>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
 </body>
